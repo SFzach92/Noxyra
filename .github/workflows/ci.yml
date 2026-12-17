@@ -1,4 +1,4 @@
-name: NOLYRA checks
+name: Noxiyra checks
 on:
   push:
     branches: [main]
