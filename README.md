@@ -1,4 +1,4 @@
-# NOLYRA
+# Noxiyra
 
 **Your space, in flow.** A modern all-in-one workspace for notes, planning, projects, creativity and everyday tools.
 
