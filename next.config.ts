@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // GitHub Pages publishes this project under /Nolyra/.
+  // GitHub Pages publishes this project under /Noxyra/.
   output: "export",
-  basePath: "/Nolyra",
+  basePath: "/Noxyra",
   images: {
     unoptimized: true,
   },
