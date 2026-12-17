@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, Clock3, MapPin, Plus, Search, Trash2, Pencil, X, Download } from "lucide-react";
 
 type CalendarEvent = { id:number; title:string; date:string; time:string; description?:string; location?:string; category?:string; repeat?:string; reminder?:string };
@@ -24,11 +24,11 @@ export default function CalendarModule({events,setEvents}:{events:CalendarEvent[
   const [time,setTime]=useState("09:00"); const [description,setDescription]=useState("");
   const [location,setLocation]=useState(""); const [category,setCategory]=useState("Personnel");
   const [repeat,setRepeat]=useState("Aucune"); const [reminder,setReminder]=useState("15 minutes avant");
-  const [message,setMessage]=useState("");
+  const [message,setMessage]=useState(""); const [notificationsEnabled,setNotificationsEnabled]=useState(false);
 
   const occurrences=useMemo(()=>{
-    const start=new Date(cursor.getFullYear(),cursor.getMonth()-1,1,12);
-    const end=new Date(cursor.getFullYear(),cursor.getMonth()+2,0,12);
+    const start=view==="year"?new Date(cursor.getFullYear(),0,1,12):new Date(cursor.getFullYear(),cursor.getMonth()-1,1,12);
+    const end=view==="year"?new Date(cursor.getFullYear(),11,31,12):new Date(cursor.getFullYear(),cursor.getMonth()+2,0,12);
     const rows: (CalendarEvent & {occurrenceDate:string})[]=[];
     for(const ev of events){
       const base=fromKey(ev.date);
@@ -41,7 +41,9 @@ export default function CalendarModule({events,setEvents}:{events:CalendarEvent[
       }
     }
     return rows.sort((a,b)=>(a.occurrenceDate+a.time).localeCompare(b.occurrenceDate+b.time));
-  },[events,cursor]);
+  },[events,cursor,view]);
+  useEffect(()=>{if(!notificationsEnabled||!("Notification" in window)||Notification.permission!=="granted")return;const timers:number[]=[];const now=Date.now();for(const ev of occurrences){if(!ev.reminder||ev.reminder==="Aucun")continue;const offsets:Record<string,number>={"À l'heure":0,"5 minutes avant":5,"15 minutes avant":15,"30 minutes avant":30,"1 heure avant":60,"1 jour avant":1440};const start=new Date(ev.occurrenceDate+"T"+(ev.time||"09:00")+":00").getTime();const fireAt=start-(offsets[ev.reminder]||0)*60000;const delay=fireAt-now;if(delay>0&&delay<2147480000){const id=window.setTimeout(()=>{new Notification("NOLYRA · "+ev.title,{body:"Prévu à "+ev.time+(ev.location?" · "+ev.location:"")});},delay);timers.push(id);}}return()=>timers.forEach(id=>window.clearTimeout(id));},[occurrences,notificationsEnabled]);
+  const enableNotifications=async()=>{if(!("Notification" in window)){setMessage("Les notifications ne sont pas prises en charge par ce navigateur.");return;}const permission=await Notification.requestPermission();if(permission==="granted"){setNotificationsEnabled(true);setMessage("Rappels activés. Ils fonctionnent lorsque NOLYRA reste ouvert dans ce navigateur.");}else setMessage("Autorisation de notification refusée dans le navigateur.");};
   const filtered=occurrences.filter(e=>(e.title+" "+(e.description||"")+" "+(e.location||"")).toLowerCase().includes(search.toLowerCase()));
   const selectedEvents=filtered.filter(e=>sameDay(e.occurrenceDate,selected));
   const openNew=(day=selected)=>{setEditing(null);setTitle("");setDate(day);setTime("09:00");setDescription("");setLocation("");setCategory("Personnel");setRepeat("Aucune");setReminder("15 minutes avant");setShowForm(true);};
@@ -57,7 +59,7 @@ export default function CalendarModule({events,setEvents}:{events:CalendarEvent[
   return <section className="calendar-module">
     <div className="calendar-toolbar card">
       <div><div className="eyebrow">ORGANISEZ VOTRE TEMPS</div><h2 className="calendar-heading">{view==="year"?cursor.getFullYear():monthLabel(cursor)}</h2><p className="muted" style={{fontSize:12,margin:"4px 0 0"}}>{events.length} événement(s) enregistré(s)</p></div>
-      <div className="calendar-actions"><button className="soft-btn" onClick={()=>{const now=new Date();setCursor(now);setSelected(keyOf(now));}}>Aujourd'hui</button><button className="icon-btn" onClick={()=>shift(-1)} aria-label="Précédent"><ChevronLeft size={17}/></button><button className="icon-btn" onClick={()=>shift(1)} aria-label="Suivant"><ChevronRight size={17}/></button><button className="primary" onClick={()=>openNew()}><Plus size={15}/> Nouvel événement</button></div>
+      <div className="calendar-actions"><button className="soft-btn" onClick={()=>{const now=new Date();setCursor(now);setSelected(keyOf(now));}}>Aujourd'hui</button><button className="icon-btn" onClick={()=>shift(-1)} aria-label="Précédent"><ChevronLeft size={17}/></button><button className="icon-btn" onClick={()=>shift(1)} aria-label="Suivant"><ChevronRight size={17}/></button><button className="soft-btn" onClick={enableNotifications}>Activer les rappels</button><button className="primary" onClick={()=>openNew()}><Plus size={15}/> Nouvel événement</button></div>
       <div className="calendar-bottom"><div className="calendar-tabs">{(["month","week","day","year"] as View[]).map(v=><button key={v} className={view===v?"selected":""} onClick={()=>setView(v)}>{({month:"Mois",week:"Semaine",day:"Jour",year:"Année"})[v]}</button>)}</div><label className="calendar-search"><Search size={14}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Rechercher un événement"/></label></div>
     </div>
 
