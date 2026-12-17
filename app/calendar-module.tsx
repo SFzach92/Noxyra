@@ -11,7 +11,7 @@ const fromKey=(s:string)=>{const [y,m,d]=s.split("-").map(Number);return new Dat
 const monthLabel=(d:Date)=>d.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
 const sameDay=(a:string,b:string)=>a===b;
 const categories=["Personnel","Travail","Études","Rendez-vous","Anniversaire","Vacances","Autre"];
-const colors:Record<string,string>={Personnel:"#8b7cff",Travail:"#59c8c2",Études:"#e5b45d",Rendez-vous:"#e58bb7",Anniversaire:"#ef9276",Vacances:"#79b6ed",Autre:"#9aa2b4"};
+const colors:Record<string,string>={Personnel:"#8b7cff",Travail:"#59c8c2",Études:"#e5b45d","Rendez-vous":"#e58bb7",Anniversaire:"#ef9276",Vacances:"#79b6ed",Autre:"#9aa2b4"};
 
 export default function CalendarModule({events,setEvents}:{events:CalendarEvent[];setEvents:(v:CalendarEvent[])=>void}) {
   const [cursor,setCursor]=useState(()=>new Date());
