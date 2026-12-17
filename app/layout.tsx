@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "NOLYRA — Your space, in flow",
+  title: "Noxiyra — Your space, in flow",
   description: "The all-in-one workspace for ideas, projects and everyday life."
 };
 
