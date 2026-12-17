@@ -1,4 +1,4 @@
-name: Deploy NOLYRA to GitHub Pages
+name: Deploy Noxiyra to GitHub Pages
 
 on:
   push:
