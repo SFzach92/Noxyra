@@ -28,11 +28,13 @@ export default function CommunicationsModule({name}:{name:string}){
   const [cameraOff,setCameraOff]=useState(false);
   const remoteVideo=useRef<HTMLVideoElement>(null);
   const localVideo=useRef<HTMLVideoElement>(null);
+  const localStreamRef=useRef<MediaStream|null>(null);
 
   useEffect(()=>{
-    try{setContacts(JSON.parse(localStorage.getItem("noxyra-p2p-contacts")||"[]"));}catch{}
+    try{setContacts(JSON.parse(localStorage.getItem("noxyra-p2p-contacts")||"[]"));setMessages(JSON.parse(localStorage.getItem("noxyra-p2p-messages")||"[]"));}catch{}
   },[]);
   useEffect(()=>{localStorage.setItem("noxyra-p2p-contacts",JSON.stringify(contacts));},[contacts]);
+  useEffect(()=>{localStorage.setItem("noxyra-p2p-messages",JSON.stringify(messages.slice(-300)));},[messages]);
   useEffect(()=>{if(remoteVideo.current)remoteVideo.current.srcObject=remoteStream;},[remoteStream]);
   useEffect(()=>{if(localVideo.current)localVideo.current.srcObject=localStream;},[localStream]);
 
@@ -61,7 +63,7 @@ export default function CommunicationsModule({name}:{name:string}){
       instance.destroy();
       setPeer(null);
       setConnection(null);
-      if(localStream)localStream.getTracks().forEach(track=>track.stop());
+      localStreamRef.current?.getTracks().forEach(track=>track.stop());
     };
   },[name,bindConnection]);
 
@@ -93,7 +95,7 @@ export default function CommunicationsModule({name}:{name:string}){
     if(!peer||!targetId.trim()){setStatus("Saisissez l’identifiant de votre contact avant l’appel.");return;}
     try{
       const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:mode==="video"});
-      setLocalStream(stream);setCallMode(mode);setMuted(false);setCameraOff(false);
+      localStreamRef.current=stream;setLocalStream(stream);setCallMode(mode);setMuted(false);setCameraOff(false);
       const call=peer.call(targetId.trim(),stream);
       setActiveCall(call);setCallStatus(mode==="video"?"Appel vidéo en cours…":"Appel vocal en cours…");
       call.on("stream",remote=>{setRemoteStream(remote);setCallStatus("Appel connecté.");});
@@ -105,7 +107,7 @@ export default function CommunicationsModule({name}:{name:string}){
     if(!incomingCall)return;
     try{
       const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:mode==="video"});
-      setLocalStream(stream);setCallMode(mode);incomingCall.answer(stream);setActiveCall(incomingCall);setIncomingCall(null);
+      localStreamRef.current=stream;setLocalStream(stream);setCallMode(mode);incomingCall.answer(stream);setActiveCall(incomingCall);setIncomingCall(null);
       incomingCall.on("stream",remote=>{setRemoteStream(remote);setCallStatus("Appel connecté.");});
       incomingCall.on("close",()=>{setCallStatus("Appel terminé.");setRemoteStream(null);setActiveCall(null);});
       incomingCall.on("error",()=>setCallStatus("L’appel a rencontré une erreur."));
@@ -113,7 +115,7 @@ export default function CommunicationsModule({name}:{name:string}){
   };
   const hangup=()=>{
     activeCall?.close();incomingCall?.close();localStream?.getTracks().forEach(track=>track.stop());
-    setActiveCall(null);setIncomingCall(null);setLocalStream(null);setRemoteStream(null);setCallStatus("Appel terminé.");
+    setActiveCall(null);setIncomingCall(null);localStreamRef.current=null;setLocalStream(null);setRemoteStream(null);setCallStatus("Appel terminé.");
   };
   const toggleMic=()=>{const next=!muted;localStream?.getAudioTracks().forEach(track=>track.enabled=!next);setMuted(next);};
   const toggleCamera=()=>{const next=!cameraOff;localStream?.getVideoTracks().forEach(track=>track.enabled=!next);setCameraOff(next);};
