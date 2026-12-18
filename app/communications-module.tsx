@@ -52,7 +52,7 @@ export default function CommunicationsModule({name}:{name:string}){
   },[]);
 
   useEffect(()=>{
-    if(name!=="Amis & appels"&&name!=="Messagerie")return;
+    if(name!=="Amis & appels"&&name!=="Messagerie"&&name!=="Communication")return;
     const instance=new Peer();
     setPeer(instance);
     instance.on("open",id=>{setMyPeerId(id);setStatus("Prêt : votre identifiant est actif.");});
