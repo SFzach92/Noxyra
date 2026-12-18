@@ -25,8 +25,8 @@ export default function TextCounterModule(){
     const average=words.length?words.reduce((sum,w)=>sum+Array.from(w).length,0)/words.length:0;
     return {words:words.length,characters,letters,digits,punctuation,emojis,sentences,paragraphs,lines,unique:frequencies.size,longest,average,repeated};
   },[text]);
-  const reading=Math.max(1,Math.ceil(metrics.words/200));
-  const speaking=Math.max(1,Math.ceil(metrics.words/130));
+  const reading=metrics.words?Math.max(1,Math.ceil(metrics.words/200)):0;
+  const speaking=metrics.words?Math.max(1,Math.ceil(metrics.words/130)):0;
   const copyStats=async()=>{const value=[`Mots : ${metrics.words}`,`Caractères : ${metrics.characters}`,`Lettres : ${metrics.letters}`,`Chiffres : ${metrics.digits}`,`Ponctuation : ${metrics.punctuation}`,`Émojis : ${metrics.emojis}`,`Phrases : ${metrics.sentences}`,`Paragraphes : ${metrics.paragraphs}`,`Lignes : ${metrics.lines}`,`Mots uniques : ${metrics.unique}`,`Temps de lecture : ${reading} min`,`Temps de parole : ${speaking} min`].join("\n");try{await navigator.clipboard.writeText(value);}catch{}};
   const cards=[["Mots",metrics.words],["Caractères",metrics.characters],["Lettres",metrics.letters],["Phrases",metrics.sentences],["Paragraphes",metrics.paragraphs],["Lignes",metrics.lines],["Mots uniques",metrics.unique],["Chiffres",metrics.digits],["Signes de ponctuation",metrics.punctuation],["Émojis",metrics.emojis]];
   return <>{<><h1 className="module-title">Compteur de texte</h1><p className="module-sub">Analysez précisément votre texte : longueur, structure, vocabulaire et temps de lecture.</p></>}
