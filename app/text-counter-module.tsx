@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Copy, FileText, RotateCcw } from "lucide-react";
 
-const wordPattern=/[\\p{L}\\p{N}]+(?:['’\\-][\\p{L}\\p{N}]+)*/gu;
+const wordPattern=/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu;
 
 export default function TextCounterModule(){
   const [text,setText]=useState("");
@@ -14,12 +14,12 @@ export default function TextCounterModule(){
     normalized.forEach(w=>frequencies.set(w,(frequencies.get(w)||0)+1));
     const repeated=[...frequencies.entries()].filter(([,count])=>count>1).sort((a,b)=>b[1]-a[1]).slice(0,8);
     const sentences=text.trim()?((text.match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g)||[]).filter(s=>s.trim()).length):0;
-    const paragraphs=text.trim()?text.trim().split(/\\n\\s*\\n/).filter(p=>p.trim()).length:0;
-    const lines=text.length?text.split(/\\r\\n|\\r|\\n/).length:0;
-    const letters=(text.match(/\\p{L}/gu)||[]).length;
-    const digits=(text.match(/\\p{N}/gu)||[]).length;
-    const punctuation=(text.match(/\\p{P}/gu)||[]).length;
-    const emojis=(text.match(/\\p{Extended_Pictographic}/gu)||[]).length;
+    const paragraphs=text.trim()?text.trim().split(/\n\s*\n/).filter(p=>p.trim()).length:0;
+    const lines=text.length?text.split(/\r\n|\r|\n/).length:0;
+    const letters=(text.match(/\p{L}/gu)||[]).length;
+    const digits=(text.match(/\p{N}/gu)||[]).length;
+    const punctuation=(text.match(/\p{P}/gu)||[]).length;
+    const emojis=(text.match(/\p{Extended_Pictographic}/gu)||[]).length;
     const characters=Array.from(text).length;
     const longest=words.reduce((best,w)=>w.length>best.length?w:best,"");
     const average=words.length?words.reduce((sum,w)=>sum+Array.from(w).length,0)/words.length:0;
@@ -27,7 +27,7 @@ export default function TextCounterModule(){
   },[text]);
   const reading=Math.max(1,Math.ceil(metrics.words/200));
   const speaking=Math.max(1,Math.ceil(metrics.words/130));
-  const copyStats=async()=>{const value=[`Mots : ${metrics.words}`,`Caractères : ${metrics.characters}`,`Lettres : ${metrics.letters}`,`Chiffres : ${metrics.digits}`,`Ponctuation : ${metrics.punctuation}`,`Émojis : ${metrics.emojis}`,`Phrases : ${metrics.sentences}`,`Paragraphes : ${metrics.paragraphs}`,`Lignes : ${metrics.lines}`,`Mots uniques : ${metrics.unique}`,`Temps de lecture : ${reading} min`,`Temps de parole : ${speaking} min`].join("\\n");try{await navigator.clipboard.writeText(value);}catch{}};
+  const copyStats=async()=>{const value=[`Mots : ${metrics.words}`,`Caractères : ${metrics.characters}`,`Lettres : ${metrics.letters}`,`Chiffres : ${metrics.digits}`,`Ponctuation : ${metrics.punctuation}`,`Émojis : ${metrics.emojis}`,`Phrases : ${metrics.sentences}`,`Paragraphes : ${metrics.paragraphs}`,`Lignes : ${metrics.lines}`,`Mots uniques : ${metrics.unique}`,`Temps de lecture : ${reading} min`,`Temps de parole : ${speaking} min`].join("\n");try{await navigator.clipboard.writeText(value);}catch{}};
   const cards=[["Mots",metrics.words],["Caractères",metrics.characters],["Lettres",metrics.letters],["Phrases",metrics.sentences],["Paragraphes",metrics.paragraphs],["Lignes",metrics.lines],["Mots uniques",metrics.unique],["Chiffres",metrics.digits],["Signes de ponctuation",metrics.punctuation],["Émojis",metrics.emojis]];
   return <>{<><h1 className="module-title">Compteur de texte</h1><p className="module-sub">Analysez précisément votre texte : longueur, structure, vocabulaire et temps de lecture.</p></>}
     <div className="card">
