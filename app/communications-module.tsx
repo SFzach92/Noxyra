@@ -6,7 +6,7 @@ import type { DataConnection, MediaConnection } from "peerjs";
 import { Phone, PhoneOff, Video, VideoOff, Mic, MicOff, Copy, MessageCircle, UserPlus, Wifi, WifiOff } from "lucide-react";
 
 type Contact={id:number;name:string;peerId:string};
-type ChatMessage={id:string;text:string;from:"me"|"them";date:string};
+type ChatMessage={id:string;text:string;from:"me"|"them";date:string;peer:string};
 
 export default function CommunicationsModule({name}:{name:string}){
   const [peer,setPeer]=useState<Peer|null>(null);
@@ -45,7 +45,7 @@ export default function CommunicationsModule({name}:{name:string}){
       const data=raw as {type?:string;text?:string;id?:string;date?:string};
       const receivedText=typeof data?.text==="string"?data.text:null;
       if(!data||data.type!=="chat"||receivedText===null)return;
-      setMessages(old=>[...old,{id:data.id||String(Date.now()),text:receivedText,from:"them",date:data.date||new Date().toLocaleTimeString("fr-FR")}]);
+      setMessages(old=>[...old,{id:data.id||String(Date.now()),text:receivedText,from:"them",date:data.date||new Date().toLocaleTimeString("fr-FR"),peer:conn.peer}]);
     });
     conn.on("close",()=>{setConnection(null);setStatus("Conversation déconnectée.");});
     conn.on("error",()=>setStatus("La connexion de messagerie a rencontré une erreur."));
@@ -89,7 +89,7 @@ export default function CommunicationsModule({name}:{name:string}){
     const date=new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
     const id=String(Date.now());
     connection.send({type:"chat",id,text:value,date});
-    setMessages(old=>[...old,{id,text:value,from:"me",date}]);
+    setMessages(old=>[...old,{id,text:value,from:"me",date,peer:connection.peer}]);
     setDraft("");
   };
   const startCall=async(mode:"audio"|"video")=>{
@@ -139,8 +139,8 @@ export default function CommunicationsModule({name}:{name:string}){
       <section className="card">
         <div className="section-head"><div><div className="eyebrow">MESSAGERIE PRIVÉE</div><h2 style={{fontSize:16,marginTop:5}}>{connection?.open?"Conversation connectée":targetId?"Prêt à contacter "+targetId:"Aucune conversation"}</h2></div><span className={connection?.open?"tag green":"tag orange"}>{connection?.open?"En direct":"Hors connexion"}</span></div>
         <div style={{height:260,overflowY:"auto",display:"flex",flexDirection:"column",gap:8,padding:"8px 0"}}>
-          {messages.map(msg=><div key={msg.id} style={{alignSelf:msg.from==="me"?"flex-end":"flex-start",maxWidth:"85%",background:msg.from==="me"?"#40376f":"#202331",borderRadius:13,padding:"9px 12px"}}><p style={{margin:0,fontSize:13,whiteSpace:"pre-wrap"}}>{msg.text}</p><div style={{fontSize:9,color:"#b6b4c8",marginTop:5,textAlign:"right"}}>{msg.date}</div></div>)}
-          {!messages.length&&<div className="empty">Connectez-vous à un ami pour commencer à discuter.</div>}
+          {messages.filter(msg=>msg.peer===targetId.trim()).map(msg=><div key={msg.id} style={{alignSelf:msg.from==="me"?"flex-end":"flex-start",maxWidth:"85%",background:msg.from==="me"?"#40376f":"#202331",borderRadius:13,padding:"9px 12px"}}><p style={{margin:0,fontSize:13,whiteSpace:"pre-wrap"}}>{msg.text}</p><div style={{fontSize:9,color:"#b6b4c8",marginTop:5,textAlign:"right"}}>{msg.date}</div></div>)}
+          {!messages.some(msg=>msg.peer===targetId.trim())&&<div className="empty">Connectez-vous à un ami pour commencer à discuter.</div>}
         </div>
         <div className="form-row"><input className="field" placeholder="Écrire un message…" value={draft} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>e.key==="Enter"&&sendMessage()} disabled={!connection?.open}/><button className="primary" onClick={sendMessage} disabled={!connection?.open||!draft.trim()}>Envoyer</button></div>
         <div className="section-head" style={{marginTop:22}}><h2 style={{fontSize:14}}>Appels</h2><span className="muted" style={{fontSize:11}}>Audio et vidéo</span></div>
