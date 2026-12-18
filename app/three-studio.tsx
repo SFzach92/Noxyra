@@ -12,9 +12,10 @@ function makeGeometry(shape:Shape):THREE.BufferGeometry {
  switch(shape){case "sphere":return new THREE.SphereGeometry(.8,48,32);case "torus":return new THREE.TorusGeometry(.65,.25,24,80);case "cone":return new THREE.ConeGeometry(.8,1.5,48);case "cylinder":return new THREE.CylinderGeometry(.7,.7,1.4,48);case "icosahedron":return new THREE.IcosahedronGeometry(.85,1);case "dodecahedron":return new THREE.DodecahedronGeometry(.85,0);case "octahedron":return new THREE.OctahedronGeometry(.9,0);case "plane":return new THREE.BoxGeometry(1.5,.12,1.5);default:return new THREE.BoxGeometry(1.3,1.3,1.3);}
 }
 export default function ThreeStudio(){
- const mount=useRef<HTMLDivElement>(null);const sceneRef=useRef<THREE.Scene|null>(null);const rendererRef=useRef<THREE.WebGLRenderer|null>(null);const meshMap=useRef<Map<number,THREE.Mesh>>(new Map());
+ const mount=useRef<HTMLDivElement>(null);const sceneRef=useRef<THREE.Scene|null>(null);const rendererRef=useRef<THREE.WebGLRenderer|null>(null);const meshMap=useRef<Map<number,THREE.Mesh>>(new Map());const autoRotateRef=useRef(false);
  const [items,setItems]=useState<Item[]>([createItem("icosahedron",1)]);const [selected,setSelected]=useState<number|null>(null);const [background,setBackground]=useState("#111322");const [showGrid,setShowGrid]=useState(true);const [showFloor,setShowFloor]=useState(true);const [wireframe,setWireframe]=useState(false);const [autoRotate,setAutoRotate]=useState(false);const [saved,setSaved]=useState<{name:string;items:Item[];background:string}[]>([]);const [projectName,setProjectName]=useState("Mon atelier 3D");
  const active=items.find(o=>o.id===selected)||items[0];
+ useEffect(()=>{autoRotateRef.current=autoRotate;},[autoRotate]);
  useEffect(()=>{try{setSaved(JSON.parse(localStorage.getItem("noxyra-studio3d-projects")||"[]"));}catch{}},[]);
  useEffect(()=>{
   if(!mount.current)return;
@@ -25,7 +26,7 @@ export default function ThreeStudio(){
   scene.add(new THREE.HemisphereLight(0xc9d2ff,0x302744,2.1));const key=new THREE.DirectionalLight(0xffffff,3.2);key.position.set(4,8,5);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);const fill=new THREE.PointLight(0x8877ff,35,18);fill.position.set(-4,2,-3);scene.add(fill);const rim=new THREE.PointLight(0x48d9d0,24,16);rim.position.set(2,3,-5);scene.add(rim);
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:"#191b2a",roughness:.88,metalness:.12}));floor.rotation.x=-Math.PI/2;floor.position.y=-.08;floor.receiveShadow=true;floor.name="__floor";scene.add(floor);
   const grid=new THREE.GridHelper(24,48,0x7770a8,0x37384b);grid.position.y=-.065;grid.name="__grid";scene.add(grid);
-  let frame=0;const animate=()=>{frame=requestAnimationFrame(animate);if(autoRotate)meshMap.current.forEach(m=>m.rotation.y+=.003);controls.update();renderer.render(scene,camera);};animate();
+  let frame=0;const animate=()=>{frame=requestAnimationFrame(animate);if(autoRotateRef.current)meshMap.current.forEach(m=>m.rotation.y+=.003);controls.update();renderer.render(scene,camera);};animate();
   const resize=()=>{if(!mount.current)return;camera.aspect=mount.current.clientWidth/520;camera.updateProjectionMatrix();renderer.setSize(mount.current.clientWidth,520);};window.addEventListener("resize",resize);
   return()=>{cancelAnimationFrame(frame);window.removeEventListener("resize",resize);controls.dispose();renderer.dispose();scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const m=o.material;if(Array.isArray(m))m.forEach(x=>x.dispose());else m.dispose();}});renderer.domElement.remove();sceneRef.current=null;rendererRef.current=null;};
  },[]);
