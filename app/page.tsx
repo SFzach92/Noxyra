@@ -18,7 +18,7 @@ const navigation = [
   { label:"ESPACE DE TRAVAIL", items:[["Accueil",LayoutDashboard],["Assistant IA",Sparkles],["Tâches & projets",CheckSquare],["Documents",FolderOpen],["Abonnements",CreditCard],["Donner mon avis",MessageCircle],["Soutenir Noxyra",Sparkles]] },
   { label:"CRÉER & GÉRER", items:[["Writer & Slides",FileText],["Studio 3D",Box],["Retouche photo",ImageIcon],["Montage photo",ImageIcon],["Montage vidéo",Video],["Génération d’images IA",Sparkles],["Aménagement photo",ImageIcon],["Finances",Wallet],["Études",GraduationCap],["Entreprise",BriefcaseBusiness]] },
   { label:"COMMUNICATION", items:[["Communication",MessageCircle]] },
-  { label:"OUTILS PRATIQUES", items:[["Notes",StickyNote],["Calendrier",CalendarDays],["Calculatrice",Activity],["Météo",Cloud],["Convertisseur de monnaies",CreditCard],["Compteur de texte",FileText],["Chronomètre",Timer],["Minuteur",AlarmClock],["Convertisseur d’unités",SlidersHorizontal],["Générateur de mots de passe",ShieldCheck],["Traduction",Languages],["Automatisations",WandSparkles],["Statistiques",BarChart3],["Développeur",Code2],["Tableur",Table2]] },
+  { label:"OUTILS PRATIQUES", items:[["Notes",StickyNote],["Calendrier",CalendarDays],["Calculatrice",Activity],["Météo",Cloud],["Convertisseur de monnaies",CreditCard],["Compteur de texte",FileText],["Chronomètre",Timer],["Minuteur",AlarmClock],["Horloge",Clock3],["Rappels",Bell],["Liste de courses",ShoppingCart],["Convertisseur d’unités",SlidersHorizontal],["Générateur de mots de passe",ShieldCheck],["Traduction",Languages],["Automatisations",WandSparkles],["Statistiques",BarChart3],["Développeur",Code2],["Tableur",Table2]] },
   { label:"PARAMÈTRES", items:[["Paramètres",Settings]] }
 ] as const;
 
