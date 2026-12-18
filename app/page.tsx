@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import ExtendedModule from "./extended-modules";
 import CalendarModule from "./calendar-module";
-import { Languages, Activity, AlarmClock, ArrowUpRight, BarChart3, Bell, BookOpen, BriefcaseBusiness, CalendarDays, Check, CheckSquare, ChevronRight, CircleHelp, Clock3, Cloud, Code2, CreditCard, FileText, FolderOpen, GraduationCap, Image as ImageIcon, LayoutDashboard, LockKeyhole, Menu, MessageCircle, MoreHorizontal, Plus, Search, Settings, SlidersHorizontal, ShieldCheck, Sparkles, StickyNote, Table2, Target, Timer, Wallet, WandSparkles, X, Zap } from "lucide-react";
+import { Box, Languages, Activity, AlarmClock, ArrowUpRight, BarChart3, Bell, BookOpen, BriefcaseBusiness, CalendarDays, Check, CheckSquare, ChevronRight, CircleHelp, Clock3, Cloud, Code2, CreditCard, FileText, FolderOpen, GraduationCap, Image as ImageIcon, LayoutDashboard, LockKeyhole, Menu, MessageCircle, MoreHorizontal, Plus, Search, Settings, SlidersHorizontal, ShieldCheck, Sparkles, StickyNote, Table2, Target, Timer, Wallet, WandSparkles, X, Zap } from "lucide-react";
 
 type Note = { id:number; title:string; body:string; date:string };
 type Task = { id:number; title:string; done:boolean; priority:string };
@@ -14,9 +14,9 @@ const defaultHomeWidgets:HomeWidget[] = ["stats","creative","tasks","shortcuts",
 
 const navigation = [
   { label:"ESPACE DE TRAVAIL", items:[["Accueil",LayoutDashboard],["Assistant IA",Sparkles],["Tâches & projets",CheckSquare],["Documents",FolderOpen],["Abonnements",CreditCard],["Donner mon avis",MessageCircle],["Soutenir Noxyra",Sparkles]] },
-  { label:"CRÉER & GÉRER", items:[["Writer & Slides",FileText],["Tableaux",Table2],["Studio créatif",ImageIcon],["Finances",Wallet],["Études",GraduationCap],["Entreprise",BriefcaseBusiness]] },
+  { label:"CRÉER & GÉRER", items:[["Writer & Slides",FileText],["Tableaux",Table2],["Studio créatif",ImageIcon],["Studio 3D",Box],["Finances",Wallet],["Études",GraduationCap],["Entreprise",BriefcaseBusiness]] },
   { label:"OUTILS", items:[["Automatisations",WandSparkles],["Statistiques",BarChart3],["Développeur",Code2],["Messagerie",MessageCircle]] },
-  { label:"OUTILS PRATIQUES", items:[["Notes",StickyNote],["Calendrier",CalendarDays],["Calculatrice",Activity],["Météo",Cloud],["Convertisseur de monnaies",CreditCard],["Compteur de texte",FileText],["Chronomètre",Timer],["Minuteur",AlarmClock],["Convertisseur d’unités",SlidersHorizontal],["Générateur de mots de passe",ShieldCheck],["Générateur UUID",Code2],["Formateur JSON",Code2]] },
+  { label:"OUTILS PRATIQUES", items:[["Notes",StickyNote],["Calendrier",CalendarDays],["Calculatrice",Activity],["Météo",Cloud],["Convertisseur de monnaies",CreditCard],["Compteur de texte",FileText],["Chronomètre",Timer],["Minuteur",AlarmClock],["Convertisseur d’unités",SlidersHorizontal],["Générateur de mots de passe",ShieldCheck],["Générateur UUID",Code2],["Formateur JSON",Code2],["Traduction",Languages]] },
   { label:"PARAMÈTRES", items:[["Paramètres",Settings]] }
 ] as const;
 
