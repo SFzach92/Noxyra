@@ -11,6 +11,9 @@ type Card = { id:number; front:string; back:string };
 type Message = { id:number; text:string; date:string };
 
 export default function ExtendedModule({name,onUpgrade}:{name:string;onUpgrade?:()=>void}) {
+  const [alarmTime,setAlarmTime]=useState("07:00"); const [alarmLabel,setAlarmLabel]=useState("Réveil"); const [alarmEnabled,setAlarmEnabled]=useState(false); const [alarmLastFired,setAlarmLastFired]=useState("");
+  const [reminders,setReminders]=useState<{id:number;title:string;date:string;time:string;done:boolean}[]>([]); const [reminderTitle,setReminderTitle]=useState(""); const [reminderDate,setReminderDate]=useState(""); const [reminderTime,setReminderTime]=useState("09:00");
+  const [shoppingItems,setShoppingItems]=useState<{id:number;name:string;done:boolean}[]>([]); const [shoppingName,setShoppingName]=useState("");
   const [front,setFront]=useState(""); const [back,setBack]=useState("");
   const [cards,setCards]=useState<Card[]>([]);
   const [index,setIndex]=useState(0); const [flipped,setFlipped]=useState(false);
