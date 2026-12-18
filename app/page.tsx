@@ -14,7 +14,7 @@ const defaultHomeWidgets:HomeWidget[] = ["stats","creative","tasks","shortcuts",
 
 const navigation = [
   { label:"ESPACE DE TRAVAIL", items:[["Accueil",LayoutDashboard],["Assistant IA",Sparkles],["Tâches & projets",CheckSquare],["Documents",FolderOpen],["Abonnements",CreditCard],["Donner mon avis",MessageCircle],["Soutenir Noxyra",Sparkles]] },
-  { label:"CRÉER & GÉRER", items:[["Writer & Slides",FileText],["Tableaux",Table2],["Studio créatif",ImageIcon],["Studio 3D",Box],["Finances",Wallet],["Études",GraduationCap],["Entreprise",BriefcaseBusiness]] },
+  { label:"CRÉER & GÉRER", items:[["Writer & Slides",FileText],["Tableaux",Table2],["Studio créatif",ImageIcon],["Studio 3D",Box],["Aménagement photo",ImageIcon],["Finances",Wallet],["Études",GraduationCap],["Entreprise",BriefcaseBusiness]] },
   { label:"OUTILS", items:[["Automatisations",WandSparkles],["Statistiques",BarChart3],["Développeur",Code2],["Messagerie",MessageCircle]] },
   { label:"OUTILS PRATIQUES", items:[["Notes",StickyNote],["Calendrier",CalendarDays],["Calculatrice",Activity],["Météo",Cloud],["Convertisseur de monnaies",CreditCard],["Compteur de texte",FileText],["Chronomètre",Timer],["Minuteur",AlarmClock],["Convertisseur d’unités",SlidersHorizontal],["Générateur de mots de passe",ShieldCheck],["Générateur UUID",Code2],["Formateur JSON",Code2],["Traduction",Languages]] },
   { label:"PARAMÈTRES", items:[["Paramètres",Settings]] }
