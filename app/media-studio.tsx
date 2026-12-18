@@ -5,7 +5,7 @@ import { Download, Image as ImageIcon, Plus, RotateCcw, SlidersHorizontal, Type,
 type Photo={id:number;name:string;src:string};
 export default function MediaStudio(){
  const [tab,setTab]=useState<"retouch"|"montage">("retouch");const [photos,setPhotos]=useState<Photo[]>([]);const [selected,setSelected]=useState(0);const [brightness,setBrightness]=useState(100);const [contrast,setContrast]=useState(100);const [saturation,setSaturation]=useState(100);const [blur,setBlur]=useState(0);const [grayscale,setGrayscale]=useState(false);const [sepia,setSepia]=useState(false);const [rotation,setRotation]=useState(0);const [flip,setFlip]=useState(false);const [caption,setCaption]=useState("");const [captionColor,setCaptionColor]=useState("#ffffff");const [layout,setLayout]=useState("grid");const [canvasBg,setCanvasBg]=useState("#171827");const canvas=useRef<HTMLCanvasElement>(null);
- const current=photos[selected];
+ const current=photos[Math.min(selected,Math.max(0,photos.length-1))];
  const loadFiles=(files:FileList|null)=>{if(!files)return;Array.from(files).filter(f=>f.type.startsWith("image/")).slice(0,Math.max(0,12-photos.length)).forEach(file=>{const reader=new FileReader();reader.onload=()=>setPhotos(old=>[...old,{id:Date.now()+Math.random(),name:file.name,src:String(reader.result)}]);reader.readAsDataURL(file);});};
  useEffect(()=>{
   const el=canvas.current;if(!el||!photos.length)return;const ctx=el.getContext("2d");if(!ctx)return;el.width=1200;el.height=800;
