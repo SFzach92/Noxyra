@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Download, Image as ImageIcon, Plus, RotateCcw, SlidersHorizontal, Type, Video, Trash2, WandSparkles } from "lucide-react";
 type Photo={id:number;name:string;src:string};
 type Tab="retouch"|"montage"|"video";
-export default function MediaStudio(){
- const [tab,setTab]=useState<Tab>("retouch");
+export default function MediaStudio({initialTab="retouch",standalone=false}:{initialTab?:Tab;standalone?:boolean}){
+ const [tab,setTab]=useState<Tab>(initialTab);
  const [photos,setPhotos]=useState<Photo[]>([]);
  const [selected,setSelected]=useState(0);
  const [brightness,setBrightness]=useState(100);
