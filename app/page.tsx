@@ -5,7 +5,7 @@ import ExtendedModule from "./extended-modules";
 import CalendarModule from "./calendar-module";
 import CalculatorModule from "./calculator-module";
 import ToolCustomizer from "./tool-customizer";
-import { Box, Languages, Activity, AlarmClock, ArrowUpRight, BarChart3, Bell, BookOpen, BriefcaseBusiness, CalendarDays, Check, CheckSquare, ChevronRight, CircleHelp, Clock3, Cloud, Code2, CreditCard, FileText, FolderOpen, GraduationCap, Image as ImageIcon, LayoutDashboard, LockKeyhole, Menu, MessageCircle, MoreHorizontal, Plus, Search, Settings, SlidersHorizontal, ShieldCheck, Sparkles, StickyNote, Table2, Target, Timer, Wallet, WandSparkles, X, Zap } from "lucide-react";
+import { Box, Languages, Activity, AlarmClock, ArrowUpRight, BarChart3, Bell, BookOpen, BriefcaseBusiness, CalendarDays, Check, CheckSquare, ChevronRight, CircleHelp, Clock3, Cloud, Code2, CreditCard, FileText, FolderOpen, GraduationCap, Image as ImageIcon, LayoutDashboard, LockKeyhole, Menu, MessageCircle, MoreHorizontal, Plus, Search, Settings, ShoppingCart, SlidersHorizontal, ShieldCheck, Sparkles, StickyNote, Table2, Target, Timer, Video, Wallet, WandSparkles, X, Zap } from "lucide-react";
 
 type Note = { id:number; title:string; body:string; date:string };
 type Task = { id:number; title:string; done:boolean; priority:string };
