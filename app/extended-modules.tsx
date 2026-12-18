@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import TextCounterModule from "./text-counter-module";
 import CommunicationsModule from "./communications-module";
+import ThreeStudio from "./three-studio";
+import MediaStudio from "./media-studio";
 import { BookOpen, Copy, Download, FileUp, Play, Plus, Save, ShieldCheck, Sparkles, Timer, WandSparkles } from "lucide-react";
 
 type Card = { id:number; front:string; back:string };
@@ -39,69 +41,8 @@ export default function ExtendedModule({name}:{name:string}) {
   const heading=(subtitle:string)=><><h1 className="module-title">{name}</h1><p className="module-sub">{subtitle}</p></>;
   const exportScene=()=>{const lt=String.fromCharCode(60);const close=lt+"/";const safeName=roomName.split(lt).join("&lt;");const shapeStyle="width:"+roomSize+"px;height:"+roomSize+"px;background:"+roomColor+";opacity:"+roomOpacity/100+";transform:rotateX("+roomTilt+"deg) rotateY("+roomRotation+"deg);border-radius:"+(roomShape==="sphere"?"50%":"8px")+";";const html=lt+"!doctype html>"+lt+"meta charset=\"utf-8\">"+lt+"title>"+safeName+close+"title>"+lt+"style>body{margin:0;background:#10121b;color:white;font:16px sans-serif;display:grid;place-items:center;min-height:100vh}.scene{width:90vw;height:80vh;display:grid;place-items:center;perspective:900px}.shape{"+shapeStyle+"}"+close+"style>"+lt+"h1>"+safeName+close+"h1>"+lt+"div class=\"scene\">"+lt+"div class=\"shape\">"+close+"div>"+close+"div>";exportText("noxyra-scene-3d.html",html,"text/html");};
   if(name==="Traduction") return <>{heading("Traduisez un texte entre plusieurs langues en quelques secondes.")}<div className="card" style={{maxWidth:850}}><div className="form-row"><select className="field" value={translateFrom} onChange={ev=>setTranslateFrom(ev.target.value)}><option value="fr">Français</option><option value="en">Anglais</option><option value="es">Espagnol</option><option value="de">Allemand</option><option value="it">Italien</option><option value="pt">Portugais</option><option value="nl">Néerlandais</option><option value="ar">Arabe</option><option value="ja">Japonais</option><option value="zh">Chinois</option></select><button className="soft-btn" onClick={()=>{setTranslateFrom(translateTo);setTranslateTo(translateFrom);}}>⇄ Inverser</button><select className="field" value={translateTo} onChange={ev=>setTranslateTo(ev.target.value)}><option value="en">Anglais</option><option value="fr">Français</option><option value="es">Espagnol</option><option value="de">Allemand</option><option value="it">Italien</option><option value="pt">Portugais</option><option value="nl">Néerlandais</option><option value="ar">Arabe</option><option value="ja">Japonais</option><option value="zh">Chinois</option></select></div><textarea className="field" rows={7} placeholder="Saisissez le texte à traduire…" value={translateText} onChange={ev=>setTranslateText(ev.target.value)}/><button className="primary" style={{marginTop:12}} onClick={translate} disabled={translateLoading||!translateText.trim()}>{translateLoading?"Traduction…":"Traduire"}</button>{translatedText&&<div className="item-card" style={{marginTop:16}}><div className="section-head"><strong>Résultat</strong><button className="tiny-btn" onClick={()=>navigator.clipboard.writeText(translatedText)}>Copier</button></div><p style={{whiteSpace:"pre-wrap"}}>{translatedText}</p></div>}<p className="muted" style={{fontSize:11,marginTop:12}}>Traduction en ligne via un service tiers. Évitez d’y envoyer des informations confidentielles.</p></div></>;
-  if(name==="Studio 3D") return (
-    <>
-      {heading("Créez et personnalisez un objet en 3D.")}
-      <div className="grid dashboard-grid" style={{gridTemplateColumns:"minmax(260px,340px) minmax(0,1fr)",alignItems:"start"}}>
-        <section className="card">
-          <h2 style={{fontSize:15}}>Personnaliser l’objet</h2>
-          <label className="editor-label">Nom</label>
-          <input className="field" value={roomName} onChange={ev=>setRoomName(ev.target.value)}/>
-          <label className="editor-label" style={{marginTop:12}}>Forme</label>
-          <select className="field" value={roomShape} onChange={ev=>setRoomShape(ev.target.value)}>
-            <option value="cube">Cube</option><option value="sphere">Sphère</option><option value="pyramid">Pyramide</option><option value="cylinder">Cylindre</option><option value="cone">Cône</option><option value="torus">Tore</option>
-          </select>
-          <label className="editor-label" style={{marginTop:12}}>Couleur</label>
-          <input className="field" type="color" value={roomColor} onChange={ev=>setRoomColor(ev.target.value)}/>
-          <label className="editor-label" style={{marginTop:12}}>Taille : {roomSize}px</label>
-          <input type="range" min="70" max="250" value={roomSize} onChange={ev=>setRoomSize(Number(ev.target.value))} style={{width:"100%"}}/>
-          <label className="editor-label" style={{marginTop:12}}>Profondeur : {roomDepth}°</label>
-          <input type="range" min="20" max="160" value={roomDepth} onChange={ev=>setRoomDepth(Number(ev.target.value))} style={{width:"100%"}}/>
-          <label className="editor-label" style={{marginTop:12}}>Rotation : {roomRotation}°</label>
-          <input type="range" min="0" max="360" value={roomRotation} onChange={ev=>setRoomRotation(Number(ev.target.value))} style={{width:"100%"}}/>
-          <label className="editor-label" style={{marginTop:12}}>Inclinaison : {roomTilt}°</label>
-          <input type="range" min="-80" max="80" value={roomTilt} onChange={ev=>setRoomTilt(Number(ev.target.value))} style={{width:"100%"}}/>
-          <label className="editor-label" style={{marginTop:12}}>Transparence : {roomOpacity}%</label>
-          <input type="range" min="20" max="100" value={roomOpacity} onChange={ev=>setRoomOpacity(Number(ev.target.value))} style={{width:"100%"}}/>
-          <label className="editor-label" style={{marginTop:12}}>Zoom : {Math.round(roomZoom*100)}%</label>
-          <input type="range" min="60" max="150" value={roomZoom*100} onChange={ev=>setRoomZoom(Number(ev.target.value)/100)} style={{width:"100%"}}/>
-          <div style={{display:"grid",gap:8,marginTop:14}}>
-            <label className="home-widget-option"><input type="checkbox" checked={roomGrid} onChange={ev=>setRoomGrid(ev.target.checked)}/> Afficher la grille</label>
-            <label className="home-widget-option"><input type="checkbox" checked={roomLight} onChange={ev=>setRoomLight(ev.target.checked)}/> Éclairage studio</label>
-            <label className="home-widget-option"><input type="checkbox" checked={roomWire} onChange={ev=>setRoomWire(ev.target.checked)}/> Contour filaire</label>
-          </div>
-          <div className="form-row" style={{marginTop:16}}>
-            <button className="soft-btn" onClick={()=>{setRoomShape("cube");setRoomColor("#8b7cff");setRoomSize(180);setRoomDepth(90);setRoomRotation(25);setRoomTilt(22);setRoomOpacity(100);setRoomZoom(1);setRoomGrid(true);setRoomLight(true);setRoomWire(false);}}>Réinitialiser</button>
-            <button className="primary" onClick={()=>{const next=[{name:roomName,shape:roomShape,color:roomColor,size:roomSize,rotation:roomRotation},...roomSaved].slice(0,20);setRoomSaved(next);localStorage.setItem("noxyra-3d-projects",JSON.stringify(next));setNotice("Projet 3D enregistré.");}}>Enregistrer</button>
-          </div>
-          <button className="primary" style={{width:"100%",marginTop:9}} onClick={exportScene}><Download size={14}/> Exporter la scène HTML</button>
-        </section>
-        <section>
-          <div className="card" style={{minHeight:430,display:"grid",placeItems:"center",overflow:"hidden",background:roomLight?"radial-gradient(circle at 50% 35%,#3b3564,#11121b 72%)":"#10121b"}}>
-            <div style={{width:"100%",textAlign:"center"}}>
-              <div className="eyebrow">APERÇU EN DIRECT</div>
-              <h2 style={{fontSize:16,marginTop:5}}>{roomName||"Objet sans nom"}</h2>
-              <div style={{height:340,display:"grid",placeItems:"center",perspective:1000,background:roomGrid?"linear-gradient(transparent 96%,#ffffff12 97%),linear-gradient(90deg,transparent 96%,#ffffff12 97%)":"none",backgroundSize:"28px 28px"}}>
-                <div style={{width:roomSize,height:roomSize,background:roomShape==="torus"?"transparent":roomColor,border:roomShape==="torus"?"28px solid "+roomColor:"none",borderRadius:roomShape==="sphere"||roomShape==="torus"?"50%":roomShape==="cylinder"?"45% / 15%":"8px",clipPath:roomShape==="pyramid"||roomShape==="cone"?"polygon(50% 0,100% 100%,0 100%)":"none",opacity:roomOpacity/100,transform:"scale("+roomZoom+") rotateX("+roomTilt+"deg) rotateY("+roomRotation+"deg)",boxShadow:roomLight?"inset -18px -18px 30px #0008,0 25px 55px #0009":"none",outline:roomWire?"2px dashed #fff":"none",transition:"transform .15s"}}/>
-              </div>
-              <p className="muted" style={{fontSize:11}}>Les réglages sont appliqués immédiatement.</p>
-            </div>
-          </div>
-          <div className="card" style={{marginTop:14}}>
-            <div className="section-head"><h2 style={{fontSize:14}}>Projets enregistrés</h2><span className="tag">{roomSaved.length}/20</span></div>
-            {roomSaved.length ? roomSaved.map((item,i)=>(
-              <div className="list-row" key={i}>
-                <span style={{flex:1,fontSize:12}}>{item.name} · {item.shape}</span>
-                <button className="tiny-btn" onClick={()=>{setRoomName(item.name);setRoomShape(item.shape);setRoomColor(item.color);setRoomSize(item.size);setRoomRotation(item.rotation);}}>Ouvrir</button>
-                <button className="tiny-btn" onClick={()=>{const next=roomSaved.filter((_,n)=>n!==i);setRoomSaved(next);localStorage.setItem("noxyra-3d-projects",JSON.stringify(next));}}>Supprimer</button>
-              </div>
-            )) : <p className="muted" style={{fontSize:12}}>Aucun projet enregistré.</p>}
-          </div>
-          <p className="muted" style={{fontSize:11,marginTop:12}}>Atelier 3D visuel dans le navigateur. Les exports de maillage STL/OBJ ne sont pas encore disponibles.</p>
-        </section>
-      </div>
-    </>
-  );
+  if(name==="Studio 3D") return <ThreeStudio/>;
+  if(name==="Studio photo & montage") return <MediaStudio/>;
   if(name==="Aménagement photo") return <>{heading("Ajoutez une photo de votre pièce ou de votre bureau pour préparer des conseils de rangement et d’aménagement.")}<div className="card" style={{maxWidth:760}}><input className="field" type="file" accept="image/*" onChange={ev=>{const file=ev.target.files?.[0];if(file){const reader=new FileReader();reader.onload=()=>setRoomPhoto(String(reader.result||""));reader.readAsDataURL(file);}}}/>{roomPhoto&&<img src={roomPhoto} alt="Aperçu de la pièce" style={{display:"block",maxWidth:"100%",maxHeight:360,objectFit:"contain",marginTop:16,borderRadius:12}}/>}<div className="notice" style={{marginTop:16}}>L’analyse automatique de la photo par IA sera activée dès que le serveur sécurisé Noxyra AI sera connecté. Pour le moment, aucune analyse n’est envoyée ni simulée.</div></div></>;
   if(name==="Études") return <>{heading("Apprenez activement avec des fiches de révision et des quiz personnels.")}<div className="grid dashboard-grid"><div className="card"><h2 style={{fontSize:15}}>Créer une fiche</h2><input className="field" placeholder="Matière / chapitre" value={subject} onChange={e=>setSubject(e.target.value)}/><input className="field" style={{marginTop:9}} placeholder="Question ou terme" value={front} onChange={e=>setFront(e.target.value)}/><textarea className="field" style={{marginTop:9}} placeholder="Réponse / définition" value={back} onChange={e=>setBack(e.target.value)}/><button className="primary" style={{marginTop:10}} onClick={addCard}><Plus size={14}/> Ajouter la fiche</button></div><div className="card"><div className="section-head"><h2>Révision · {subject}</h2><span className="tag">{cards.length} fiches</span></div>{cards.length?<><button className="item-card" style={{width:"100%",textAlign:"left",minHeight:130,color:"white"}} onClick={()=>setFlipped(!flipped)}><div className="eyebrow">{flipped?"RÉPONSE":"QUESTION"} · CLIQUEZ POUR RETOURNER</div><h3 style={{marginTop:18}}>{flipped?cards[index%cards.length].back:cards[index%cards.length].front}</h3></button><div className="form-row"><button className="soft-btn" onClick={()=>{setIndex((index+cards.length-1)%cards.length);setFlipped(false)}}>Précédente</button><button className="primary" onClick={()=>{setIndex((index+1)%cards.length);setFlipped(false)}}>Suivante</button></div></>:<div className="empty">Ajoutez vos premières fiches pour commencer.</div>}</div></div><div className="card"><h2 style={{fontSize:15}}>Conseil de révision</h2><p className="muted" style={{fontSize:12,lineHeight:1.7}}>Essayez de répondre avant de retourner la fiche. Revenez régulièrement sur les notions difficiles. Les fiches restent dans cette session de navigateur tant que vous ne rechargez pas la page.</p></div></>;
   if(name==="Writer & Slides"||name==="Studio créatif") return <>{heading("Un espace de rédaction pour préparer vos contenus et exporter vos textes.")}<div className="card"><input className="field" placeholder="Titre de votre document"/><textarea className="field" rows={15} style={{marginTop:12,resize:"vertical",lineHeight:1.7}} placeholder="Commencez à écrire ici..." value={draft} onChange={e=>setDraft(e.target.value)}/><div className="form-row"><button className="soft-btn" onClick={()=>navigator.clipboard?.writeText(draft).then(()=>setNotice("Texte copié."))}><Copy size={14}/> Copier le texte</button><button className="primary" onClick={()=>exportText("noxyra-document.txt",draft)}><Download size={14}/> Exporter en TXT</button></div>{notice&&<p className="muted">{notice}</p>}</div><div className="grid quick-grid"><div className="card"><Sparkles size={18}/><h3 style={{fontSize:13}}>Assistant de rédaction</h3><p className="muted" style={{fontSize:12}}>L'IA de rédaction sera activée après connexion d'un fournisseur IA.</p></div><div className="card"><BookOpen size={18}/><h3 style={{fontSize:13}}>Modèles</h3><p className="muted" style={{fontSize:12}}>Les modèles de documents et présentations sont prévus dans une prochaine version.</p></div></div></>;
