@@ -43,8 +43,9 @@ export default function CommunicationsModule({name}:{name:string}){
     conn.on("open",()=>setStatus("Connecté à "+conn.peer));
     conn.on("data",(raw)=>{
       const data=raw as {type?:string;text?:string;id?:string;date?:string};
-      if(data?.type!=="chat"||typeof data.text!=="string")return;
-      setMessages(old=>[...old,{id:data.id||String(Date.now()),text:data.text,from:"them",date:data.date||new Date().toLocaleTimeString("fr-FR")}]);
+      const receivedText=typeof data?.text==="string"?data.text:null;
+      if(!data||data.type!=="chat"||receivedText===null)return;
+      setMessages(old=>[...old,{id:data.id||String(Date.now()),text:receivedText,from:"them",date:data.date||new Date().toLocaleTimeString("fr-FR")}]);
     });
     conn.on("close",()=>{setConnection(null);setStatus("Conversation déconnectée.");});
     conn.on("error",()=>setStatus("La connexion de messagerie a rencontré une erreur."));
