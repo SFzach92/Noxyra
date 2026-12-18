@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Calculator, Copy, Delete, History, RotateCcw } from "lucide-react";
+import { Calculator, Copy, History, RotateCcw } from "lucide-react";
 
 type Mode = "simple" | "scientific" | "programmer";
 type AngleMode = "deg" | "rad";
@@ -34,7 +34,7 @@ function evaluate(expression:string, angleMode:AngleMode):number {
 }
 
 const simpleKeys = ["AC","(",")","DEL","7","8","9","÷","4","5","6","×","1","2","3","-","0",".","%","+","±","="];
-const scientificKeys = ["sin","cos","tan","√","x²","ln","log","xʸ","π","e","(",")","AC","DEL","7","8","9","÷","4","5","6","×","1","2","3","-","0",".","%","+","±","="];
+const scientificKeys = ["sin","cos","tan","√","x²","x!","1/x","ln","log","xʸ","π","e","(",")","AC","DEL","7","8","9","÷","4","5","6","×","1","2","3","-","0",".","%","+","±","="];
 
 export default function CalculatorModule() {
   const [mode,setMode]=useState<Mode>("simple");
@@ -48,10 +48,10 @@ export default function CalculatorModule() {
     if(key==="DEL"){setExpression(v=>v.length>1?v.slice(0,-1):"0");return;}
     if(key==="="){try{const value=String(evaluate(expression,angleMode));setHistory(old=>[{expression,result:value},...old].slice(0,20));setExpression(value);setFresh(true);}catch{setExpression("Erreur");setFresh(true);}return;}
     if(key==="±"){setExpression(v=>v.startsWith("-")?v.slice(1):"-("+v+")");setFresh(false);return;}
-    const insert:Record<string,string>={"√":"sqrt(","x²":"^2","xʸ":"^","π":"pi","e":"e"};
+    const insert:Record<string,string>={"√":"sqrt(","x²":"^2","x!":"fact(","1/x":"1/(","xʸ":"^","π":"pi","e":"e"};
     const value=insert[key]||key;
     setExpression(old=>{
-      if(old==="Erreur" || (fresh && /[0-9.pi]/.test(key))) return value;
+      if(old==="Erreur" || (fresh && (/[0-9.pi]/.test(key)||["sin","cos","tan","√","ln","log","π","e","1/x"].includes(key)))) return value;
       if(old==="0" && /[0-9]/.test(key)) return value;
       return old+value;
     });
