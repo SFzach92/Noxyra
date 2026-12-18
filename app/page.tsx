@@ -16,7 +16,8 @@ const navigation = [
   { label:"ESPACE DE TRAVAIL", items:[["Accueil",LayoutDashboard],["Assistant IA",Sparkles],["Notes",StickyNote],["Calendrier",CalendarDays],["Tâches & projets",CheckSquare],["Documents",FolderOpen],["Abonnements",CreditCard],["Donner mon avis",MessageCircle],["Soutenir Noxiyra",Sparkles]] },
   { label:"CRÉER & GÉRER", items:[["Writer & Slides",FileText],["Tableaux",Table2],["Studio créatif",ImageIcon],["Finances",Wallet],["Études",GraduationCap],["Entreprise",BriefcaseBusiness]] },
   { label:"OUTILS", items:[["Calculatrice",Activity],["Automatisations",WandSparkles],["Statistiques",BarChart3],["Développeur",Code2],["Messagerie",MessageCircle]] },
-  { label:"OUTILS PRATIQUES", items:[["Convertisseur de monnaies",CreditCard],["Météo",Cloud],["Compteur de texte",FileText],["Chronomètre",Timer],["Minuteur",AlarmClock],["Convertisseur d’unités",SlidersHorizontal],["Générateur de mots de passe",ShieldCheck],["Générateur UUID",Code2],["Formateur JSON",Code2]] }
+  { label:"OUTILS PRATIQUES", items:[["Convertisseur de monnaies",CreditCard],["Météo",Cloud],["Compteur de texte",FileText],["Chronomètre",Timer],["Minuteur",AlarmClock],["Convertisseur d’unités",SlidersHorizontal],["Générateur de mots de passe",ShieldCheck],["Générateur UUID",Code2],["Formateur JSON",Code2]] },
+  { label:"PARAMÈTRES", items:[["Paramètres",Settings]] }
 ] as const;
 
 const starterTasks:Task[] = [
@@ -106,7 +107,7 @@ export default function Home() {
     <aside className={"sidebar "+(menuOpen?"open":"")}>
       <div className="brand"><div className="brand-mark"><Sparkles size={18}/></div>Noxiyra</div>
       {navigation.map(group=><div key={group.label}><div className="nav-label">{group.label}</div>{group.items.map(([label,Icon])=><button key={label} onClick={()=>navTo(label)} className={"nav-item "+(active===label?"active":"")}><Icon size={16}/>{label}</button>)}</div>)}
-      <div className="sidebar-bottom"><div className="upgrade-mini"><div style={{display:"flex",alignItems:"center",gap:7,fontSize:12,fontWeight:700}}><Zap size={14}/> Passez à Noxiyra Pro</div><p>Plus de possibilités pour vos projets et votre créativité.</p><button className="primary" style={{width:"100%",padding:9,fontSize:11}} onClick={()=>navTo("Abonnements")}>Découvrir les offres <ArrowUpRight size={13}/></button></div><button className="nav-item" onClick={()=>navTo("Paramètres")} style={{marginTop:12}}><Settings size={16}/>Paramètres</button></div>
+      <div className="sidebar-bottom"><div className="upgrade-mini"><div style={{display:"flex",alignItems:"center",gap:7,fontSize:12,fontWeight:700}}><Zap size={14}/> Passez à Noxiyra Pro</div><p>Plus de possibilités pour vos projets et votre créativité.</p><button className="primary" style={{width:"100%",padding:9,fontSize:11}} onClick={()=>navTo("Abonnements")}>Découvrir les offres <ArrowUpRight size={13}/></button></div></div>
     </aside>
     {menuOpen&&<div onClick={()=>setMenuOpen(false)} style={{position:"fixed",inset:0,background:"#0009",zIndex:15}}/>}
     <main className="main">
