@@ -28,7 +28,7 @@ export default function ToolCustomizer({name,children}:{name:string;children:Rea
   const root=contentRef.current;if(!root)return;
   const scan=()=>{
    const nodes=Array.from(root.querySelectorAll("section,article,fieldset,.card,.item-card")).filter(el=>!el.closest(".tool-customizer-panel"));
-   const unique=nodes.filter((el,i)=>!nodes.some((other,j)=>j<i&&other.contains(el)));
+   const unique=nodes;
    const next=unique.map((el,i)=>({id:el.getAttribute("data-noxyra-custom-key")||"block-"+i,label:labelFor(el,i),hidden:false,order:i}));
    unique.forEach((el,i)=>el.setAttribute("data-noxyra-custom-key",next[i].id));
    setDetected(next);
