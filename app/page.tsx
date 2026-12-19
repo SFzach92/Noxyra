@@ -7,7 +7,6 @@ import CalendarModule from "./calendar-module";
 import CalculatorModule from "./calculator-module";
 import NavigationTools from "./navigation-tools";
 import { PracticalTools, NewsModule, PriceComparisonModule, TVGuideModule, MiniGamesModule, HealthActivityModule } from "./additional-tools";
-import ICloudModule from "./icloud-module";
 import type { AutomationRule } from "./automation-module";
 import { Box, Languages, Activity, AlarmClock, ArrowUpRight, BarChart3, Bell, BookOpen, BriefcaseBusiness, CalendarDays, Check, CheckSquare, ChevronRight, CircleHelp, Clock3, Cloud, Code2, Compass, CreditCard, FileText, FolderOpen, Gamepad2, Globe2, GraduationCap, HeartPulse, Image as ImageIcon, LayoutDashboard, LockKeyhole, MapPin, Menu, MessageCircle, Mic, MoreHorizontal, Music2, Newspaper, Plus, Route, Search, Settings, ShoppingCart, SlidersHorizontal, ShieldCheck, Sparkles, StickyNote, Table2, Target, Timer, Tv, Users, Video, Volume2, Wallet, WandSparkles, Wind, X, Zap } from "lucide-react";
 
@@ -17,7 +16,7 @@ type EventItem = { id:number; title:string; date:string; time:string; descriptio
 type MoneyItem = { id:number; label:string; amount:number; kind:"income"|"expense"; date:string; category:string };
 type HomeWidget = "stats"|"tasks"|"shortcuts"|"event"|"custom";
 const defaultHomeWidgets:HomeWidget[] = ["stats","tasks","shortcuts","event"];
-const defaultHomeShortcuts = ["Notes","Calendrier","Assistant IA","Documents","Finances","Convertisseur de monnaies","Météo","Minuteur","Retouche photo","Montage photo","Montage vidéo","Itinéraires","Explorer la planète","Circulation","Santé & activité","iCloud"];
+const defaultHomeShortcuts = ["Notes","Calendrier","Assistant IA","Documents","Finances","Convertisseur de monnaies","Météo","Minuteur","Retouche photo","Montage photo","Montage vidéo","Itinéraires","Explorer la planète","Circulation","Santé & activité"];
 
 const navigation = [
   { label:"ESPACE DE TRAVAIL", items:[["Accueil",LayoutDashboard],["Assistant IA",Sparkles],["Documents",FolderOpen],["Tâches & projets",CheckSquare]] },
@@ -28,7 +27,6 @@ const navigation = [
   { label:"MÉTÉO", items:[["Météo",Cloud],["Carte des vents",Wind]] },
   { label:"ACTUALITÉS", items:[["Actualités · France",Newspaper],["Actualités · Monde",Newspaper],["Actualités · Sport & tech",Newspaper]] },
   { label:"SANTÉ & ACTIVITÉ", items:[["Santé & activité",HeartPulse]] },
-  { label:"CLOUD", items:[["iCloud",Cloud]] },
   { label:"MÉDIAS & LOISIRS", items:[["Programme TV",Tv],["Mini-jeux",Gamepad2]] },
   { label:"OUTILS PRATIQUES", items:[["Finances",Wallet],["Automatisations",WandSparkles],["Calculatrice",Activity],["Boussole",Compass],["Dictaphone",Mic],["Reconnaissance musicale",Music2],["Mesureur de décibels",Volume2],["Compteur d’équipes",Users],["Comparateur de prix",ShoppingCart],["Calendrier",CalendarDays],["Chronomètre",Timer],["Compteur de texte",FileText],["Convertisseur de fichiers",FileText],["Convertisseur de monnaies",CreditCard],["Convertisseur d’unités",SlidersHorizontal],["Développeur",Code2],["Générateur de mots de passe",ShieldCheck],["Horloge",Clock3],["Liste de courses",ShoppingCart],["Minuteur",AlarmClock],["Notes",StickyNote],["Rappels",Bell],["Tableau Excel",Table2],["Traduction",Languages]] },
   { label:"PARAMÈTRES", items:[["Paramètres",Settings],["Avis et suggestions",MessageCircle],["Soutenir Noxyra",Sparkles]] }
@@ -296,10 +294,9 @@ export default function Home() {
       {active==="Actualités · Monde"&&<NewsModule section="Monde"/>}
       {active==="Actualités · Sport & tech"&&<NewsModule section="Sport & technologie"/>}
       {active==="Santé & activité"&&<HealthActivityModule/>}
-      {active==="iCloud"&&<ICloudModule/>}
       {active==="Programme TV"&&<TVGuideModule/>}
       {active==="Mini-jeux"&&<MiniGamesModule/>}
-      {active!=="Accueil"&&!["Notes","Tâches & projets","Calendrier","Calculatrice","Finances","Abonnements","Recherche","Paramètres","Soutenir Noxyra","Avis et suggestions","Studio photo & vidéo","Retouche photo","Montage photo","Montage vidéo","Itinéraires","Explorer la planète","Circulation","Carte des vents","Boussole","Dictaphone","Reconnaissance musicale","Mesureur de décibels","Compteur d’équipes","Comparateur de prix","Actualités · France","Actualités · Monde","Actualités · Sport & tech","Santé & activité","iCloud","Programme TV","Mini-jeux"].includes(active)&&<ExtendedModule name={active}/>}
+      {active!=="Accueil"&&!["Notes","Tâches & projets","Calendrier","Calculatrice","Finances","Abonnements","Recherche","Paramètres","Soutenir Noxyra","Avis et suggestions","Studio photo & vidéo","Retouche photo","Montage photo","Montage vidéo","Itinéraires","Explorer la planète","Circulation","Carte des vents","Boussole","Dictaphone","Reconnaissance musicale","Mesureur de décibels","Compteur d’équipes","Comparateur de prix","Actualités · France","Actualités · Monde","Actualités · Sport & tech","Santé & activité","Programme TV","Mini-jeux"].includes(active)&&<ExtendedModule name={active}/>}
       <footer style={{marginTop:38,paddingTop:18,borderTop:"1px solid var(--line)",display:"flex",justifyContent:"space-between",gap:10,color:"#646b7c",fontSize:10}}><span>© 2026 Noxyra · YOUR SPACE, IN FLOW</span><span style={{display:"flex",gap:14}}><span>Confidentialité</span><span>Centre d'aide</span><button className="small-link" onClick={()=>navTo("Soutenir Noxyra")} style={{fontSize:10}}>Faire un don</button><span>Version 0.1</span></span></footer>
     </main>
   </div>;
