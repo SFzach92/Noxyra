@@ -343,7 +343,7 @@ export function HealthActivityModule() {
   const [value,setValue]=useState("");
   const [detail,setDetail]=useState("");
   const [date,setDate]=useState(new Date().toISOString().slice(0,10));
-  const [tab,setTab]=useState<"journal"|"recettes"|"exercices"|"connexions">("journal");
+  const [tab,setTab]=useState<"journal"|"recettes"|"exercices">("journal");
   const [notice,setNotice]=useState("");
   useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem("noxyra-health-log-v1")||"[]");if(Array.isArray(saved))setEntries(saved.filter((x):x is HealthEntry=>x&&typeof x.id==="number"&&typeof x.date==="string"&&typeof x.category==="string"&&typeof x.value==="string"&&typeof x.detail==="string"));}catch{}setLoaded(true);},[]);
   useEffect(()=>{if(loaded)localStorage.setItem("noxyra-health-log-v1",JSON.stringify(entries));},[entries,loaded]);
@@ -362,7 +362,7 @@ export function HealthActivityModule() {
   return <>
     <div className="section-head"><div><h1 className="module-title" style={{marginBottom:4}}>Santé & activité</h1><p className="module-sub">Suivez vos activités et habitudes de bien-être, puis retrouvez recettes équilibrées et exercices.</p></div><HeartPulse size={28}/></div>
     <div className="form-row" style={{flexWrap:"wrap",marginBottom:14}}>
-      {([["journal","Mon suivi"],["recettes","Recettes équilibrées"],["exercices","Exercices musculaires"],["connexions","Applications connectées"]] as const).map(([id,label])=><button key={id} className={tab===id?"primary":"soft-btn"} onClick={()=>setTab(id)}>{label}</button>)}
+      {([["journal","Mon suivi"],["recettes","Recettes équilibrées"],["exercices","Exercices musculaires"]] as const).map(([id,label])=><button key={id} className={tab===id?"primary":"soft-btn"} onClick={()=>setTab(id)}>{label}</button>)}
     </div>
     {tab==="journal"&&<>
       <div className="grid stats"><div className="card"><div className="stat-top">Données aujourd’hui</div><div className="stat-value">{todayEntries.length}</div></div><div className="card"><div className="stat-top">Activités</div><div className="stat-value">{metric("Activité")}</div></div><div className="card"><div className="stat-top">Sommeil noté</div><div className="stat-value">{metric("Sommeil")}</div></div><div className="card"><div className="stat-top">Hydratation notée</div><div className="stat-value">{metric("Hydratation")}</div></div></div>
@@ -388,12 +388,6 @@ export function HealthActivityModule() {
       </div>
       <p className="muted" style={{fontSize:12,lineHeight:1.65}}>{exercise.how}</p>
     </article>)}</div>}
-    {tab==="connexions"&&<div className="grid dashboard-grid">
-      <div className="card"><h2 style={{fontSize:16}}>Apple Santé</h2><span className="tag orange">Application iOS nécessaire</span><p className="muted" style={{fontSize:12,lineHeight:1.7}}>Apple Santé nécessite une application iPhone/iPad compagnon utilisant HealthKit. La page web Noxyra seule ne peut pas lire les données Santé. L’application compagnon demandera explicitement l’autorisation pour chaque catégorie de données avant tout transfert.</p><a className="soft-btn" href="https://developer.apple.com/documentation/healthkit" target="_blank" rel="noopener noreferrer"><ExternalLink size={13}/> Documentation HealthKit</a></div>
-
-      <div className="card"><h2 style={{fontSize:16}}>Garmin Connect</h2><span className="tag orange">Accès Garmin à obtenir</span><p className="muted" style={{fontSize:12,lineHeight:1.7}}>Pour permettre à chaque utilisateur de Noxyra de connecter son propre compte Garmin, Noxyra doit obtenir l’accès Business au programme Garmin Connect Developer. Après approbation, nous intégrerons l’authentification OAuth 2.0 et la réception sécurisée des données d’activité et de santé. Aucun mot de passe Garmin ne sera demandé dans Noxyra.</p><a className="soft-btn" href="https://developer.garmin.com/gc-developer-program/" target="_blank" rel="noopener noreferrer"><ExternalLink size={13}/> Programme officiel Garmin</a></div>
-
-    </div>}
     <div className="item-card" style={{marginTop:14,maxWidth:900}}><strong style={{fontSize:12}}>Bien-être avant tout</strong><p className="muted" style={{fontSize:11,lineHeight:1.7,marginBottom:0}}>Ces outils servent au suivi personnel et à l’information générale, pas au diagnostic. Privilégiez des repas réguliers et variés, de l’eau, du sommeil et une activité qui vous plaît. Noxyra ne propose pas de régime restrictif ni d’objectif de perte de poids automatique ; toute question de poids ou de santé mérite un échange avec un professionnel de santé.</p></div>
   </>;
 }
