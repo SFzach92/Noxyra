@@ -18,5 +18,9 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install
+      - name: Lint application
+        run: npm run lint
+      - name: TypeScript validation
+        run: npm run typecheck
       - name: Build application
         run: npm run build
