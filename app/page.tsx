@@ -182,11 +182,11 @@ export default function Home() {
     if(key==="="){try{const safe=calc.replace(/×/g,"*").replace(/÷/g,"/").replace(/,/g,".");if(!/^[0-9+*/().% -]+$/.test(safe))return;const result=Function('"use strict";return ('+safe+')')();setCalc(Number.isFinite(result)?String(Number(result.toFixed(8))):"Erreur");setCalcFresh(true);}catch{setCalc("Erreur");setCalcFresh(true);}return;}
     setCalc(v=>calcFresh&&/[0-9.]/.test(key)?key:(v==="0"&&/[0-9]/.test(key)?key:v+key));setCalcFresh(false);
   };
-  const sidebarItemsInOrder=useMemo(()=>{const known=sidebarOrder.filter(name=>(defaultSidebarOrder as readonly string[]).includes(name));return [...known,...defaultSidebarOrder.filter(name=>!known.includes(name))];},[sidebarOrder]);
+  const sidebarItemsInOrder=useMemo<string[]>(()=>{const known=sidebarOrder.filter(name=>(defaultSidebarOrder as readonly string[]).includes(name));return [...known,...(defaultSidebarOrder as readonly string[]).filter(name=>!known.includes(name))];},[sidebarOrder]);
   const moveSidebarTool=(groupLabel:string,toolName:string,direction:-1|1)=>{
     const group=navigation.find(item=>item.label===groupLabel);
     if(!group)return;
-    const groupNames=group.items.map(([label])=>label);
+    const groupNames:string[]=group.items.map(([label])=>label);
     const ordered=groupNames.slice().sort((a,b)=>sidebarItemsInOrder.indexOf(a)-sidebarItemsInOrder.indexOf(b));
     const index=ordered.indexOf(toolName),target=index+direction;
     if(index<0||target<0||target>=ordered.length)return;
