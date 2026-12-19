@@ -63,7 +63,7 @@ export default function AutomationModule(){
       <div className="section-head"><h2 style={{fontSize:16,margin:0}}>Mes règles</h2><span className="tag">{rules.length} règle(s)</span></div>
       {rules.length?rules.map(rule=><div className="list-row" key={rule.id} style={{gap:10,flexWrap:"wrap"}}>
         <div style={{flex:1,minWidth:180}}><strong style={{fontSize:13}}>{rule.title}</strong><div className="muted" style={{fontSize:11,marginTop:4}}>{rule.frequency==="daily"?"Tous les jours":new Date(rule.date+"T12:00:00").toLocaleDateString("fr-FR")} · {rule.time} · {rule.action==="task"?"Créer une tâche":"Notification"}</div>{rule.lastRun&&<div className="muted" style={{fontSize:10,marginTop:3}}>Dernière exécution : {new Date(rule.lastRun).toLocaleString("fr-FR")}</div>}</div>
-        <button className={rule.enabled?"soft-btn":"tiny-btn"} onClick={()=>setRules(old=>old.map(item=>item.id===rule.id?{...item,enabled:!item.enabled}:item))}>{rule.enabled?"Désactiver":"Réactiver"}</button>
+        <button className={rule.enabled?"soft-btn":"tiny-btn"} onClick={()=>setRules(old=>old.map(item=>item.id===rule.id?{...item,enabled:!item.enabled,lastRun:item.enabled?item.lastRun:(item.frequency==="once"?undefined:item.lastRun)}:item))}>{rule.enabled?"Désactiver":"Réactiver"}</button>
         <span className={rule.enabled?"tag green":"tag"}>{rule.enabled?"Active":"Inactive"}</span>
         <button className="tiny-btn" aria-label={"Supprimer "+rule.title} onClick={()=>setRules(old=>old.filter(item=>item.id!==rule.id))}><Trash2 size={13}/></button>
       </div>):<div className="empty">Aucune automatisation. Créez votre première règle ci-dessus.</div>}
