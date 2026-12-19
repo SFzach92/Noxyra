@@ -140,7 +140,7 @@ export default function Home() {
           setTasks(nextTasks);
         }else{return rule;}
         changed=true;
-        return {...rule,lastRun:now.toISOString(),enabled:rule.frequency==="daily"};
+        return {...rule,lastRun:rule.frequency==="daily"?dayKey:now.toISOString(),enabled:rule.frequency==="daily"};
       });
       if(changed)localStorage.setItem("noxyra-automations",JSON.stringify(updated));
     };
