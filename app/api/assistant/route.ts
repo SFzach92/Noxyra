@@ -29,7 +29,8 @@ export async function POST(request: Request) {
   }
 
   try {
-    const model = "gemini-2.5-flash";
+    // Gemini 2.5 Flash is unavailable to new projects; use Google's recommended replacement.
+    const model = "gemini-3.5-flash-lite";
     const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
