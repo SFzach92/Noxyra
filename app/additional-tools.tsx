@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Download, ExternalLink, HeartPulse, Mic, Music2, Newspaper, Plus, RotateCcw, Search, Timer, Trash2 } from "lucide-react";
+import { Download, ExternalLink, HeartPulse, Mic, Music2, Newspaper, Plus, RotateCcw, Search, Timer, Trash2, Tv } from "lucide-react";
 
 type PracticalToolName = "Boussole" | "Dictaphone" | "Reconnaissance musicale" | "Mesureur de décibels" | "Compteur d’équipes";
 
