@@ -26,7 +26,7 @@ const navigation = [
   { label:"OUTILS PRATIQUES", items:[["Finances",Wallet],["Automatisations",WandSparkles],["Calculatrice",Activity],["Calendrier",CalendarDays],["Chronomètre",Timer],["Compteur de texte",FileText],["Convertisseur de fichiers",FileText],["Convertisseur de monnaies",CreditCard],["Convertisseur d’unités",SlidersHorizontal],["Développeur",Code2],["Générateur de mots de passe",ShieldCheck],["Horloge",Clock3],["Liste de courses",ShoppingCart],["Minuteur",AlarmClock],["Météo",Cloud],["Notes",StickyNote],["Rappels",Bell],["Tableau Excel",Table2],["Traduction",Languages]] },
   { label:"PARAMÈTRES", items:[["Paramètres",Settings],["Avis et suggestions",MessageCircle],["Soutenir Noxyra",Sparkles]] }
 ] as const;
-const defaultSidebarOrder = navigation.flatMap(group => group.items.map(([label]) => label)).filter(label => label !== "Abonnements");
+const defaultSidebarOrder = navigation.flatMap(group => group.items.map(([label]) => label));
 
 const starterTasks:Task[] = [
   {id:1,title:"Découvrir mon espace Noxyra",done:false,priority:"Haute"},
@@ -177,11 +177,11 @@ export default function Home() {
     if(key==="="){try{const safe=calc.replace(/×/g,"*").replace(/÷/g,"/").replace(/,/g,".");if(!/^[0-9+*/().% -]+$/.test(safe))return;const result=Function('"use strict";return ('+safe+')')();setCalc(Number.isFinite(result)?String(Number(result.toFixed(8))):"Erreur");setCalcFresh(true);}catch{setCalc("Erreur");setCalcFresh(true);}return;}
     setCalc(v=>calcFresh&&/[0-9.]/.test(key)?key:(v==="0"&&/[0-9]/.test(key)?key:v+key));setCalcFresh(false);
   };
-  const sidebarItemsInOrder=useMemo(()=>{const known=sidebarOrder.filter(name=>defaultSidebarOrder.includes(name));return [...known,...defaultSidebarOrder.filter(name=>!known.includes(name))];},[sidebarOrder]);
+  const sidebarItemsInOrder=useMemo(()=>{const known=sidebarOrder.filter(name=>(defaultSidebarOrder as readonly string[]).includes(name));return [...known,...defaultSidebarOrder.filter(name=>!known.includes(name))];},[sidebarOrder]);
   const moveSidebarTool=(groupLabel:string,toolName:string,direction:-1|1)=>{
     const group=navigation.find(item=>item.label===groupLabel);
     if(!group)return;
-    const groupNames=group.items.map(([label])=>label).filter(label=>label!=="Abonnements");
+    const groupNames=group.items.map(([label])=>label);
     const ordered=groupNames.slice().sort((a,b)=>sidebarItemsInOrder.indexOf(a)-sidebarItemsInOrder.indexOf(b));
     const index=ordered.indexOf(toolName),target=index+direction;
     if(index<0||target<0||target>=ordered.length)return;
@@ -197,7 +197,7 @@ export default function Home() {
   return <div className={"app-shell "+(theme==="light"||(theme==="system"&&systemLight)?"theme-light":"")}>
     <aside className={"sidebar "+(menuOpen?"open":"")}>
       <div className="brand"><div className="brand-mark"><Sparkles size={18}/></div>Noxyra</div>
-      {navigation.map(group=>{const items=group.items.filter(([label])=>label!=="Abonnements"&&!hiddenTools.includes(label)).slice().sort(([a],[b])=>sidebarItemsInOrder.indexOf(a)-sidebarItemsInOrder.indexOf(b));return items.length?<div key={group.label}><div className="nav-label">{group.label}</div>{items.map(([label,Icon])=><button key={label} onClick={()=>navTo(label)} className={"nav-item "+(active===label?"active":"")}><Icon size={16}/>{label}</button>)}</div>:null;})}
+      {navigation.map(group=>{const items=group.items.filter(([label])=>!hiddenTools.includes(label)).slice().sort(([a],[b])=>sidebarItemsInOrder.indexOf(a)-sidebarItemsInOrder.indexOf(b));return items.length?<div key={group.label}><div className="nav-label">{group.label}</div>{items.map(([label,Icon])=><button key={label} onClick={()=>navTo(label)} className={"nav-item "+(active===label?"active":"")}><Icon size={16}/>{label}</button>)}</div>:null;})}
 
     </aside>
     {menuOpen&&<div onClick={()=>setMenuOpen(false)} style={{position:"fixed",inset:0,background:"#0009",zIndex:15}}/>}
@@ -254,7 +254,7 @@ export default function Home() {
         <h1 className="module-title">Organiser le menu latéral</h1>
         <p className="module-sub">Ici, vous gérez uniquement les outils affichés dans la barre latérale et leur ordre. Les réglages propres à chaque application restent directement dans cette application.</p>
         {navigation.map(group=>{
-          const items=group.items.filter(([label])=>label!=="Abonnements").slice().sort(([a],[b])=>sidebarItemsInOrder.indexOf(a)-sidebarItemsInOrder.indexOf(b));
+          const items=group.items.slice().sort(([a],[b])=>sidebarItemsInOrder.indexOf(a)-sidebarItemsInOrder.indexOf(b));
           return <section className="card" key={group.label} style={{maxWidth:900,marginBottom:14}}>
             <div className="section-head"><h2 style={{fontSize:14,margin:0}}>{group.label}</h2><span className="tag">{items.length} éléments</span></div>
             {items.map(([label,Icon],index)=>{
@@ -276,7 +276,7 @@ export default function Home() {
       {active==="Montage vidéo"&&<MediaStudio key="montage-video" initialTab="video" standalone/>}
       {active==="Navigation"&&<NavigationTools kind="navigation"/>}
       {active==="Circulation"&&<NavigationTools kind="traffic"/>}
-      {active!=="Accueil"&&!["Notes","Tâches & projets","Calendrier","Calculatrice","Finances","Abonnements","Recherche","Paramètres","Soutenir Noxyra","Avis et suggestions","Studio photo & vidéo","Retouche photo","Montage photo","Montage vidéo"].includes(active)&&<ExtendedModule name={active}/>}
+      {active!=="Accueil"&&!["Notes","Tâches & projets","Calendrier","Calculatrice","Finances","Abonnements","Recherche","Paramètres","Soutenir Noxyra","Avis et suggestions","Studio photo & vidéo","Retouche photo","Montage photo","Montage vidéo","Navigation","Circulation"].includes(active)&&<ExtendedModule name={active}/>}
       <footer style={{marginTop:38,paddingTop:18,borderTop:"1px solid var(--line)",display:"flex",justifyContent:"space-between",gap:10,color:"#646b7c",fontSize:10}}><span>© 2026 Noxyra · YOUR SPACE, IN FLOW</span><span style={{display:"flex",gap:14}}><span>Confidentialité</span><span>Centre d'aide</span><button className="small-link" onClick={()=>navTo("Soutenir Noxyra")} style={{fontSize:10}}>Faire un don</button><span>Version 0.1</span></span></footer>
     </main>
   </div>;
