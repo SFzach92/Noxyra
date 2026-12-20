@@ -6,6 +6,7 @@ import MediaStudio from "./media-studio";
 import CalendarModule from "./calendar-module";
 import CalculatorModule from "./calculator-module";
 import NavigationTools from "./navigation-tools";
+import ToolCustomizer from "./tool-customizer";
 import { PracticalTools, NewsModule, PriceComparisonModule, TVGuideModule, MiniGamesModule, HealthActivityModule } from "./additional-tools";
 import type { AutomationRule } from "./automation-module";
 import { Box, Languages, Activity, AlarmClock, ArrowUpRight, BarChart3, Bell, BookOpen, BriefcaseBusiness, CalendarDays, Check, CheckSquare, ChevronRight, CircleHelp, Clock3, Cloud, Code2, Compass, CreditCard, FileText, FolderOpen, Gamepad2, Globe2, GraduationCap, HeartPulse, Image as ImageIcon, LayoutDashboard, LockKeyhole, MapPin, Menu, MessageCircle, Mic, MoreHorizontal, Music2, Newspaper, Plus, Route, Search, Settings, ShoppingCart, SlidersHorizontal, ShieldCheck, Sparkles, StickyNote, Table2, Target, Timer, Tv, Users, Video, Volume2, Wallet, WandSparkles, Wind, X, Zap } from "lucide-react";
@@ -20,7 +21,7 @@ const defaultHomeShortcuts = ["Notes","Calendrier","Assistant IA","Documents","F
 
 const navigation = [
   { label:"ESPACE DE TRAVAIL", items:[["Accueil",LayoutDashboard],["Assistant IA",Sparkles],["Documents",FolderOpen],["Tâches & projets",CheckSquare]] },
-  { label:"CRÉER & GÉRER", items:[["Entreprise",BriefcaseBusiness],["Études",GraduationCap],["Génération d’images IA",Sparkles],["Studio 3D",Box],["Writer & Slides",FileText]] },
+  { label:"CRÉER & GÉRER", items:[["Entreprise",BriefcaseBusiness],["Études",GraduationCap],["Génération d’images IA",Sparkles],["Studio 3D",Box],["Rédaction & présentations",FileText]] },
   { label:"PHOTO & VIDÉO", items:[["Retouche photo",SlidersHorizontal],["Montage photo",ImageIcon],["Montage vidéo",Video]] },
   { label:"COMMUNICATION", items:[["Communication",MessageCircle]] },
   { label:"NAVIGATION", items:[["Itinéraires",Route],["Explorer la planète",Globe2],["Circulation",MapPin]] },
@@ -28,7 +29,7 @@ const navigation = [
   { label:"ACTUALITÉS", items:[["Actualités · France",Newspaper],["Actualités · Monde",Newspaper],["Actualités · Sport & tech",Newspaper]] },
   { label:"SANTÉ & ACTIVITÉ", items:[["Santé & activité",HeartPulse]] },
   { label:"MÉDIAS & LOISIRS", items:[["Programme TV",Tv],["Mini-jeux",Gamepad2]] },
-  { label:"OUTILS PRATIQUES", items:[["Finances",Wallet],["Automatisations",WandSparkles],["Calculatrice",Activity],["Boussole",Compass],["Dictaphone",Mic],["Reconnaissance musicale",Music2],["Mesureur de décibels",Volume2],["Compteur d’équipes",Users],["Comparateur de prix",ShoppingCart],["Calendrier",CalendarDays],["Chronomètre",Timer],["Compteur de texte",FileText],["Convertisseur de fichiers",FileText],["Convertisseur de monnaies",CreditCard],["Convertisseur d’unités",SlidersHorizontal],["Développeur",Code2],["Générateur de mots de passe",ShieldCheck],["Horloge",Clock3],["Liste de courses",ShoppingCart],["Minuteur",AlarmClock],["Notes",StickyNote],["Rappels",Bell],["Tableau Excel",Table2],["Traduction",Languages]] },
+  { label:"OUTILS PRATIQUES", items:[["Finances",Wallet],["Automatisations",WandSparkles],["Calculatrice",Activity],["Boussole",Compass],["Dictaphone",Mic],["Reconnaissance musicale",Music2],["Mesureur de décibels",Volume2],["Compteur de points",Target],["Comparateur de prix",ShoppingCart],["Calendrier",CalendarDays],["Chronomètre",Timer],["Compteur de texte",FileText],["Convertisseur de fichiers",FileText],["Convertisseur de monnaies",CreditCard],["Convertisseur d’unités",SlidersHorizontal],["Développeur",Code2],["Générateur de mots de passe",ShieldCheck],["Horloge",Clock3],["Liste de courses",ShoppingCart],["Minuteur",AlarmClock],["Notes",StickyNote],["Rappels",Bell],["Tableau Excel",Table2],["Traduction",Languages]] },
   { label:"PARAMÈTRES", items:[["Paramètres",Settings],["Avis et suggestions",MessageCircle],["Soutenir Noxyra",Sparkles]] }
 ] as const;
 const defaultSidebarOrder = navigation.flatMap(group => group.items.map(([label]) => label));
@@ -229,6 +230,7 @@ export default function Home() {
         {homeWidgets.includes("custom")&&<div className="card" style={{marginBottom:18}}><div className="section-head"><h2>{customTitle}</h2><span className="tag">Mon espace</span></div><p style={{fontSize:13,color:"#b9bdca",lineHeight:1.8,whiteSpace:"pre-wrap"}}>{customText}</p></div>}
         {homeWidgets.length===0&&<div className="card empty">Votre page est vide. Cliquez sur « Personnaliser l'accueil » pour ajouter vos premiers blocs.</div>}
       </>}
+      {active!=="Accueil"&&active!=="Paramètres"&&<ToolCustomizer name={active}>}
       {active==="Notes"&&<><h1 className="module-title">Notes & idées</h1><p className="module-sub">Capturez vos idées, organisez vos pensées et retrouvez-les facilement.</p><div className="grid dashboard-grid"><div className="card"><h2 style={{fontSize:15}}>Nouvelle note</h2><input className="field" placeholder="Titre de la note" value={noteTitle} onChange={e=>setNoteTitle(e.target.value)}/><textarea className="field" placeholder="Écrivez votre idée ici..." rows={5} style={{marginTop:10,resize:"vertical"}} value={noteBody} onChange={e=>setNoteBody(e.target.value)}/><button className="primary" style={{marginTop:10}} onClick={addNote}><Plus size={15}/> Enregistrer la note</button></div><div className="card"><div className="section-head"><h2>Recherche</h2><Search size={16} className="muted"/></div><input className="field" placeholder="Rechercher dans vos notes..." value={query} onChange={e=>setQuery(e.target.value)}/><p className="muted" style={{fontSize:12,marginTop:14}}>{visibleNotes.length} note(s) dans votre espace.</p></div></div><div style={{marginTop:20}}>{visibleNotes.map(n=><div className="item-card" key={n.id}><div className="section-head"><h3>{n.title}</h3><span className="muted" style={{fontSize:10}}>{n.date}</span></div><p>{n.body||"Note sans contenu."}</p><div className="item-actions"><button className="tiny-btn" onClick={()=>{setNoteTitle(n.title);setNoteBody(n.body);setNotes(notes.filter(x=>x.id!==n.id));}}>Modifier</button><button className="tiny-btn" onClick={()=>setNotes(notes.filter(x=>x.id!==n.id))}>Supprimer</button></div></div>)}{visibleNotes.length===0&&<div className="empty">Aucune note. Créez votre première idée juste au-dessus.</div>}</div></>}
       {active==="Tâches & projets"&&<><h1 className="module-title">Tâches & projets</h1><p className="module-sub">Transformez vos objectifs en actions concrètes.</p><div className="card"><div className="form-row"><input className="field" placeholder="Ajouter une tâche..." value={taskTitle} onChange={e=>setTaskTitle(e.target.value)} onKeyDown={e=>e.key==="Enter"&&addTask()}/><button className="primary" onClick={addTask}><Plus size={15}/> Ajouter</button></div>{tasks.map(t=><div className="task-row" key={t.id}><input className="check" type="checkbox" checked={t.done} onChange={()=>setTasks(tasks.map(x=>x.id===t.id?{...x,done:!x.done}:x))}/><span className={"task-name "+(t.done?"done":"")}>{t.title}</span><span className={"tag "+(t.priority==="Haute"?"orange":"")}>{t.priority}</span><button className="tiny-btn" onClick={()=>setTasks(tasks.filter(x=>x.id!==t.id))}>Supprimer</button></div>)}</div></>}
       {active==="Calendrier"&&<><h1 className="module-title">Calendrier</h1><p className="module-sub">Un agenda clair pour vos rendez-vous, cours, projets et moments importants.</p><CalendarModule events={events} setEvents={setEvents}/></>}
@@ -288,7 +290,7 @@ export default function Home() {
       {active==="Dictaphone"&&<PracticalTools name="Dictaphone"/>}
       {active==="Reconnaissance musicale"&&<PracticalTools name="Reconnaissance musicale"/>}
       {active==="Mesureur de décibels"&&<PracticalTools name="Mesureur de décibels"/>}
-      {active==="Compteur d’équipes"&&<PracticalTools name="Compteur d’équipes"/>}
+      {active==="Compteur de points"&&<PracticalTools name="Compteur de points"/>}
       {active==="Comparateur de prix"&&<PriceComparisonModule/>}
       {active==="Actualités · France"&&<NewsModule section="France"/>}
       {active==="Actualités · Monde"&&<NewsModule section="Monde"/>}
@@ -296,7 +298,8 @@ export default function Home() {
       {active==="Santé & activité"&&<HealthActivityModule/>}
       {active==="Programme TV"&&<TVGuideModule/>}
       {active==="Mini-jeux"&&<MiniGamesModule/>}
-      {active!=="Accueil"&&!["Notes","Tâches & projets","Calendrier","Calculatrice","Finances","Abonnements","Recherche","Paramètres","Soutenir Noxyra","Avis et suggestions","Studio photo & vidéo","Retouche photo","Montage photo","Montage vidéo","Itinéraires","Explorer la planète","Circulation","Carte des vents","Boussole","Dictaphone","Reconnaissance musicale","Mesureur de décibels","Compteur d’équipes","Comparateur de prix","Actualités · France","Actualités · Monde","Actualités · Sport & tech","Santé & activité","Programme TV","Mini-jeux"].includes(active)&&<ExtendedModule name={active}/>}
+      {active!=="Accueil"&&!["Notes","Tâches & projets","Calendrier","Calculatrice","Finances","Abonnements","Recherche","Paramètres","Soutenir Noxyra","Avis et suggestions","Studio photo & vidéo","Retouche photo","Montage photo","Montage vidéo","Itinéraires","Explorer la planète","Circulation","Carte des vents","Boussole","Dictaphone","Reconnaissance musicale","Mesureur de décibels","Compteur de points","Comparateur de prix","Actualités · France","Actualités · Monde","Actualités · Sport & tech","Santé & activité","Programme TV","Mini-jeux"].includes(active)&&<ExtendedModule name={active}/>}
+      {active!=="Accueil"&&active!=="Paramètres"&&</ToolCustomizer>}
       <footer style={{marginTop:38,paddingTop:18,borderTop:"1px solid var(--line)",display:"flex",justifyContent:"space-between",gap:10,color:"#646b7c",fontSize:10}}><span>© 2026 Noxyra · YOUR SPACE, IN FLOW</span><span style={{display:"flex",gap:14}}><span>Confidentialité</span><span>Centre d'aide</span><button className="small-link" onClick={()=>navTo("Soutenir Noxyra")} style={{fontSize:10}}>Faire un don</button><span>Version 0.1</span></span></footer>
     </main>
   </div>;
