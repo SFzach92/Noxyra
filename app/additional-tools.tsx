@@ -3,13 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Download, ExternalLink, HeartPulse, Mic, Music2, Newspaper, Plus, RotateCcw, Search, Timer, Trash2, Tv } from "lucide-react";
 
-type PracticalToolName = "Boussole" | "Dictaphone" | "Reconnaissance musicale" | "Mesureur de décibels" | "Compteur d’équipes";
+type PracticalToolName = "Boussole" | "Dictaphone" | "Reconnaissance musicale" | "Mesureur de décibels" | "Compteur de points";
 
 export function PracticalTools({ name }: { name: PracticalToolName }) {
   if (name === "Boussole") return <CompassTool/>;
   if (name === "Dictaphone") return <VoiceRecorder/>;
   if (name === "Mesureur de décibels") return <DecibelMeter/>;
-  if (name === "Compteur d’équipes") return <TeamCounter/>;
+  if (name === "Compteur de points") return <TeamCounter/>;
   return <MusicFinder/>;
 }
 
@@ -165,7 +165,7 @@ function TeamCounter() {
   useEffect(()=>{if(loaded)localStorage.setItem("noxyra-team-counter",JSON.stringify(teams));},[teams,loaded]);
   const add=()=>{const name=teamName.trim();if(!name)return;setTeams(old=>[...old,{id:Date.now(),name,score:0}]);setTeamName("");};
   return <>
-    <h1 className="module-title">Compteur d’équipes</h1><p className="module-sub">Créez autant d’équipes que nécessaire et comptez les points en appuyant sur les boutons.</p>
+    <h1 className="module-title">Compteur de points</h1><p className="module-sub">Créez autant d’équipes que nécessaire et comptez les points en appuyant sur les boutons.</p>
     <div className="card" style={{maxWidth:900}}>
       <div className="form-row"><input className="field" value={teamName} onChange={event=>setTeamName(event.target.value)} onKeyDown={event=>event.key==="Enter"&&add()} placeholder="Nom de l’équipe…"/><button className="primary" onClick={add} disabled={!teamName.trim()}><Plus size={14}/> Ajouter une équipe</button></div>
       <div className="grid quick-grid" style={{marginTop:14}}>
