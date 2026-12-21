@@ -7,7 +7,7 @@ import CalendarModule from "./calendar-module";
 import CalculatorModule from "./calculator-module";
 import NavigationTools from "./navigation-tools";
 import ToolCustomizer from "./tool-customizer";
-import { PracticalTools, NewsModule, TVGuideModule, MiniGamesModule, HealthActivityModule } from "./additional-tools";
+import { PracticalTools, NewsModule, TVGuideModule, MiniGamesModule, HealthActivityModule, WorldClockModule } from "./additional-tools";
 import { Box, Languages, Activity, AlarmClock, ArrowUpRight, BarChart3, Bell, BookOpen, BriefcaseBusiness, CalendarDays, Check, CheckSquare, ChevronRight, CircleHelp, Clock3, Cloud, Code2, Compass, CreditCard, FileText, FolderOpen, Gamepad2, Globe2, GraduationCap, HeartPulse, Image as ImageIcon, LayoutDashboard, LifeBuoy, LockKeyhole, MapPin, Menu, MessageCircle, Mic, MoreHorizontal, Music2, Newspaper, Plus, Route, Search, Settings, ShoppingCart, SlidersHorizontal, ShieldCheck, Sparkles, StickyNote, Table2, Target, Timer, Tv, Users, Video, Volume2, Wallet, WandSparkles, Wind, X, Zap } from "lucide-react";
 
 type Note = { id:number; title:string; body:string; date:string };
@@ -16,7 +16,7 @@ type EventItem = { id:number; title:string; date:string; time:string; descriptio
 type MoneyItem = { id:number; label:string; amount:number; kind:"income"|"expense"; date:string; category:string };
 type HomeWidget = "stats"|"tasks"|"shortcuts"|"event"|"custom";
 const defaultHomeWidgets:HomeWidget[] = ["stats","tasks","shortcuts","event"];
-const defaultHomeShortcuts = ["Notes","Calendrier","Assistant IA","Documents","Finances","Convertisseur de monnaies","Météo","Minuteur","Retouche photo","Montage photo","Montage vidéo","Itinéraires","Mini-jeux","Actualités · France"];
+const defaultHomeShortcuts = ["Notes","Calendrier","Assistant IA","Documents","Finances","Convertisseur de monnaies","Météo","Horloge mondiale","Minuteur","Retouche photo","Montage photo","Montage vidéo","Itinéraires","Mini-jeux","Actualités · France"];
 
 const navigation = [
   { label:"ESPACE DE TRAVAIL", items:[["Accueil",LayoutDashboard],["Assistant IA",Sparkles],["Documents",FolderOpen],["Tâches & projets",CheckSquare]] },
@@ -24,8 +24,8 @@ const navigation = [
   { label:"PHOTO & VIDÉO", items:[["Retouche photo",SlidersHorizontal],["Montage photo",ImageIcon],["Montage vidéo",Video]] },
   { label:"COMMUNICATION", items:[["Communication",MessageCircle]] },
   { label:"NAVIGATION", items:[["Itinéraires",Route],["Carte",MapPin]] },
-  { label:"MÉTÉO", items:[["Météo",Cloud],["Carte des vents",Wind]] },
-  { label:"ACTUALITÉS", items:[["Actualités · France",Newspaper],["Actualités · Monde",Newspaper],["Actualités · Sport",Newspaper],["Actualités · Technologie",Newspaper],["Actualités · Sciences",Newspaper],["Actualités · Économie",Newspaper],["Actualités · Politique",Newspaper],["Actualités · Culture",Newspaper],["Actualités · Environnement",Newspaper],["Actualités · Santé",Newspaper],["Actualités · Espace",Newspaper]] },
+  { label:"MÉTÉO", items:[["Météo",Cloud],["Carte des vents",Wind],["Horloge mondiale",Clock3]] },
+  { label:"ACTUALITÉS", items:[["Actualités · France",Newspaper],["Actualités · Monde",Newspaper],["Actualités · Sport",Newspaper],["Actualités · Technologie",Newspaper],["Actualités · Sciences",Newspaper],["Actualités · Économie",Newspaper],["Actualités · Politique",Newspaper],["Actualités · Culture",Newspaper],["Actualités · Environnement",Newspaper],["Actualités · Santé",Newspaper],["Actualités · Éducation",Newspaper],["Actualités · Justice",Newspaper]] },
   { label:"TÉLÉVISION", items:[["Programme TV",Tv]] },
   { label:"SANTÉ & ACTIVITÉ", items:[["Santé & activité",HeartPulse]] },
   { label:"MÉDIAS & LOISIRS", items:[["Mini-jeux",Gamepad2]] },
@@ -289,6 +289,7 @@ export default function Home() {
       {active==="Itinéraires"&&<NavigationTools kind="routes"/>}
       {active==="Carte"&&<NavigationTools kind="map"/>}
       {active==="Programme TV"&&<TVGuideModule/>}
+      {active==="Horloge mondiale"&&<WorldClockModule/>}
             {active==="Carte des vents"&&<NavigationTools kind="wind"/>}
       {active==="Boussole"&&<PracticalTools name="Boussole"/>}
       {active==="Dictaphone"&&<PracticalTools name="Dictaphone"/>}
@@ -296,10 +297,10 @@ export default function Home() {
       {active==="Compteur de points"&&<PracticalTools name="Compteur de points"/>}
       {active==="Actualités · France"&&<NewsModule section="France"/>}
       {active==="Actualités · Monde"&&<NewsModule section="Monde"/>}
-      {["Actualités · Sport","Actualités · Technologie","Actualités · Sciences","Actualités · Économie","Actualités · Politique","Actualités · Culture","Actualités · Environnement","Actualités · Santé","Actualités · Espace"].includes(active)&&<NewsModule section={active.replace("Actualités · ","") as "Sport"|"Technologie"|"Sciences"|"Économie"|"Politique"|"Culture"|"Environnement"|"Santé"|"Espace"}/>}
+      {["Actualités · Sport","Actualités · Technologie","Actualités · Sciences","Actualités · Économie","Actualités · Politique","Actualités · Culture","Actualités · Environnement","Actualités · Santé","Actualités · Éducation","Actualités · Justice"].includes(active)&&<NewsModule section={active.replace("Actualités · ","") as "Sport"|"Technologie"|"Sciences"|"Économie"|"Politique"|"Culture"|"Environnement"|"Santé"|"Éducation"|"Justice"}/>}
       {active==="Santé & activité"&&<HealthActivityModule/>}
       {active==="Mini-jeux"&&<MiniGamesModule/>}
-      {active!=="Accueil"&&!["Notes","Tâches & projets","Calendrier","Calculatrice","Finances","Abonnements","Recherche","Paramètres","Soutenir Noxyra","Avis et suggestions","Studio photo & vidéo","Retouche photo","Montage photo","Montage vidéo","Itinéraires","Carte","Carte des vents","Boussole","Dictaphone","Mesureur de décibels","Compteur de points","Actualités · France","Actualités · Monde","Actualités · Sport","Actualités · Technologie","Actualités · Sciences","Actualités · Économie","Actualités · Politique","Actualités · Culture","Actualités · Environnement","Actualités · Santé","Actualités · Espace","Programme TV","Santé & activité","Mini-jeux"].includes(active)&&<ExtendedModule name={active}/>}
+      {active!=="Accueil"&&!["Notes","Tâches & projets","Calendrier","Calculatrice","Finances","Abonnements","Recherche","Paramètres","Soutenir Noxyra","Avis et suggestions","Studio photo & vidéo","Retouche photo","Montage photo","Montage vidéo","Itinéraires","Carte","Carte des vents","Horloge mondiale","Boussole","Dictaphone","Mesureur de décibels","Compteur de points","Actualités · France","Actualités · Monde","Actualités · Sport","Actualités · Technologie","Actualités · Sciences","Actualités · Économie","Actualités · Politique","Actualités · Culture","Actualités · Environnement","Actualités · Santé","Actualités · Espace","Programme TV","Santé & activité","Mini-jeux"].includes(active)&&<ExtendedModule name={active}/>}
       </ToolCustomizer>}
       <footer style={{marginTop:38,paddingTop:18,borderTop:"1px solid var(--line)",display:"flex",justifyContent:"space-between",gap:10,color:"#646b7c",fontSize:10}}><span>© 2026 Noxyra · YOUR SPACE, IN FLOW</span><span style={{display:"flex",gap:14}}><span>Confidentialité</span><span>Centre d'aide</span><button className="small-link" onClick={()=>navTo("Soutenir Noxyra")} style={{fontSize:10}}>Faire un don</button><span>Version 0.1</span></span></footer>
     </main>
