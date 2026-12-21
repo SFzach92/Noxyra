@@ -314,7 +314,26 @@ export function MiniGamesModule() {
     else if(reactionPhase==="ready"){setReaction(Math.round(performance.now()-startTime.current));setReactionPhase("done");}
   };
   const startTime=useRef(0);
+  const [dice,setDice]=useState<number|null>(null);
+  const [coin,setCoin]=useState("");
+  const [rps,setRps]=useState("");
+  const [guess,setGuess]=useState("");
+  const [guessTarget,setGuessTarget]=useState(()=>Math.floor(Math.random()*10)+1);
+  const [guessHint,setGuessHint]=useState("Trouvez un nombre entre 1 et 10.");
+  const [clickScore,setClickScore]=useState(0);
+  const [mathAnswer,setMathAnswer]=useState("");
+  const [mathA,setMathA]=useState(7);
+  const [mathB,setMathB]=useState(4);
+  const [mathScore,setMathScore]=useState(0);
+  const [colorTarget,setColorTarget]=useState("Violet");
+  const [colorMessage,setColorMessage]=useState("Choisissez la couleur mystère.");
+  const [sequence,setSequence]=useState(0);
+  const [wordAnswer,setWordAnswer]=useState("");
+  const [wordMessage,setWordMessage]=useState("Remettez les lettres dans l’ordre : TOCKER");
   useEffect(()=>{if(reactionPhase==="ready")startTime.current=performance.now();},[reactionPhase]);
+  const checkGuess=()=>{const n=Number(guess);if(!Number.isInteger(n)||n<1||n>10){setGuessHint("Entrez un nombre entier de 1 à 10.");return;}setGuessHint(n===guessTarget?"Bravo, trouvé !":n<guessTarget?"Plus grand !":"Plus petit !");};
+  const checkMath=()=>{if(Number(mathAnswer)===mathA+mathB){setMathScore(v=>v+1);setMathA(Math.floor(Math.random()*20)+1);setMathB(Math.floor(Math.random()*20)+1);setMathAnswer("");}else setMathAnswer("");};
+  const checkColor=(color:string)=>setColorMessage(color===colorTarget?"Bien joué, bonne couleur !":"Raté, essayez encore.");
   return <>
     <h1 className="module-title">Mini-jeux</h1><p className="module-sub">Quelques jeux rapides pour faire une pause.</p>
     <div className="grid dashboard-grid">
@@ -329,6 +348,17 @@ export function MiniGamesModule() {
         </button>
         <button className="primary" style={{marginTop:12}} onClick={startReaction}>Démarrer le test</button>
       </section>
+    </div>
+    <div className="grid dashboard-grid" style={{marginTop:16}}>
+      <section className="card"><h2 style={{fontSize:15}}>🎲 Lancer de dé</h2><div className="stat-value">{dice??"—"}</div><button className="primary" onClick={()=>setDice(Math.floor(Math.random()*6)+1)}>Lancer le dé</button></section>
+      <section className="card"><h2 style={{fontSize:15}}>🪙 Pile ou face</h2><div className="stat-value">{coin||"—"}</div><button className="primary" onClick={()=>setCoin(Math.random()<.5?"Pile":"Face")}>Lancer la pièce</button></section>
+      <section className="card"><h2 style={{fontSize:15}}>✊ Pierre, feuille, ciseaux</h2><div className="muted" style={{fontSize:12,minHeight:24}}>{rps||"Faites votre choix."}</div><div className="form-row">{["Pierre","Feuille","Ciseaux"].map(choice=><button className="soft-btn" key={choice} onClick={()=>{const cpu=["Pierre","Feuille","Ciseaux"][Math.floor(Math.random()*3)];setRps("Vous : "+choice+" · Noxyra : "+cpu+" — "+(choice===cpu?"Égalité":(choice==="Pierre"&&cpu==="Ciseaux")||(choice==="Feuille"&&cpu==="Pierre")||(choice==="Ciseaux"&&cpu==="Feuille")?"Gagné !":"Perdu !"));}}>{choice}</button>)}</div></section>
+      <section className="card"><h2 style={{fontSize:15}}>🔢 Nombre mystère</h2><input className="field" type="number" min="1" max="10" value={guess} onChange={e=>setGuess(e.target.value)} placeholder="1 à 10"/><p className="muted" style={{fontSize:11}}>{guessHint}</p><div className="form-row"><button className="primary" onClick={checkGuess}>Vérifier</button><button className="soft-btn" onClick={()=>{setGuessTarget(Math.floor(Math.random()*10)+1);setGuess("");setGuessHint("Nouvelle partie : trouvez le nombre.");}}>Rejouer</button></div></section>
+      <section className="card"><h2 style={{fontSize:15}}>👆 Compteur de clics</h2><div className="stat-value">{clickScore}</div><div className="form-row"><button className="primary" onClick={()=>setClickScore(v=>v+1)}>+1 clic</button><button className="soft-btn" onClick={()=>setClickScore(0)}>Remise à zéro</button></div></section>
+      <section className="card"><h2 style={{fontSize:15}}>🧠 Calcul mental</h2><div className="stat-value" style={{fontSize:25}}>{mathA} + {mathB} = ?</div><input className="field" type="number" value={mathAnswer} onChange={e=>setMathAnswer(e.target.value)} placeholder="Votre réponse"/><p className="muted" style={{fontSize:11}}>Bonnes réponses : {mathScore}</p><button className="primary" style={{marginTop:8}} onClick={checkMath}>Valider</button></section>
+      <section className="card"><h2 style={{fontSize:15}}>🎨 Couleur mystère</h2><p className="muted" style={{fontSize:12}}>{colorMessage}</p><div className="form-row">{["Violet","Bleu","Vert"].map(color=><button className="soft-btn" key={color} onClick={()=>{checkColor(color);if(color===colorTarget)setColorTarget(["Violet","Bleu","Vert"][Math.floor(Math.random()*3)]);}}>{color}</button>)}</div></section>
+      <section className="card"><h2 style={{fontSize:15}}>🔁 Suite logique</h2><div className="stat-value" style={{fontSize:25}}>2 · 4 · 6 · 8 · ?</div><div className="form-row"><button className="primary" onClick={()=>setSequence(v=>v+1)}>10</button><button className="soft-btn" onClick={()=>setSequence(0)}>Recommencer</button></div><p className="muted" style={{fontSize:11}}>{sequence?"Bravo, la suite continue de 2 en 2 !":"Trouvez le prochain nombre."}</p></section>
+      <section className="card"><h2 style={{fontSize:15}}>🔤 Mot mélangé</h2><div className="stat-value" style={{fontSize:25}}>T O C K E R</div><input className="field" value={wordAnswer} onChange={e=>setWordAnswer(e.target.value)} placeholder="Quel est le mot ?"/><p className="muted" style={{fontSize:11}}>{wordMessage}</p><button className="primary" style={{marginTop:8}} onClick={()=>setWordMessage(wordAnswer.trim().toUpperCase()==="ROCKET"?"Bravo, c’était ROCKET !":"Indice : un engin qui va dans l’espace.")}>Vérifier</button></section>
     </div>
   </>;
 }
