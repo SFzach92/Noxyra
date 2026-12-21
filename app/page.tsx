@@ -7,6 +7,7 @@ import CalendarModule from "./calendar-module";
 import CalculatorModule from "./calculator-module";
 import NavigationTools from "./navigation-tools";
 import ToolCustomizer from "./tool-customizer";
+import AICreativeStudio from "./ai-creative-studio";
 import { PracticalTools, NewsModule, TVGuideModule, MiniGamesModule, HealthActivityModule, WorldClockModule } from "./additional-tools";
 import { Box, Languages, Activity, AlarmClock, ArrowUpRight, BarChart3, Bell, BookOpen, BriefcaseBusiness, CalendarDays, Check, CheckSquare, ChevronRight, CircleHelp, Clock3, Cloud, Code2, Compass, CreditCard, FileText, FolderOpen, Gamepad2, Globe2, GraduationCap, HeartPulse, Image as ImageIcon, LayoutDashboard, LifeBuoy, LockKeyhole, MapPin, Menu, MessageCircle, Mic, MoreHorizontal, Music2, Newspaper, Plus, Route, Search, Settings, ShoppingCart, SlidersHorizontal, ShieldCheck, Sparkles, StickyNote, Table2, Target, Timer, Tv, Users, Video, Volume2, Wallet, WandSparkles, Wind, X, Zap } from "lucide-react";
 
@@ -20,7 +21,7 @@ const defaultHomeShortcuts = ["Notes","Calendrier","Assistant IA","Documents","F
 
 const navigation = [
   { label:"ESPACE DE TRAVAIL", items:[["Accueil",LayoutDashboard],["Assistant IA",Sparkles],["Documents",FolderOpen],["Tâches & projets",CheckSquare]] },
-  { label:"CRÉER & GÉRER", items:[["Entreprise",BriefcaseBusiness],["Génération d’images IA",Sparkles],["Studio 3D",Box],["Rédaction & présentations",FileText]] },
+  { label:"CRÉER & GÉRER", items:[["Entreprise",BriefcaseBusiness],["Génération d’images IA",Sparkles],["Studio 3D",Box],["Rédaction IA",FileText],["Présentations IA",FileText]] },
   { label:"PHOTO & VIDÉO", items:[["Retouche photo",SlidersHorizontal],["Montage photo",ImageIcon],["Montage vidéo",Video]] },
   { label:"COMMUNICATION", items:[["Communication",MessageCircle]] },
   { label:"NAVIGATION", items:[["Itinéraires",Route],["Carte",MapPin]] },
@@ -289,6 +290,9 @@ export default function Home() {
       {active==="Itinéraires"&&<NavigationTools kind="routes"/>}
       {active==="Carte"&&<NavigationTools kind="map"/>}
       {active==="Programme TV"&&<TVGuideModule/>}
+      {active==="Génération d’images IA"&&<AICreativeStudio mode="image"/>}
+      {active==="Rédaction IA"&&<AICreativeStudio mode="write"/>}
+      {active==="Présentations IA"&&<AICreativeStudio mode="presentation"/>}
       {active==="Horloge mondiale"&&<WorldClockModule/>}
             {active==="Carte des vents"&&<NavigationTools kind="wind"/>}
       {active==="Boussole"&&<PracticalTools name="Boussole"/>}
@@ -300,7 +304,7 @@ export default function Home() {
       {["Actualités · Sport","Actualités · Technologie","Actualités · Sciences","Actualités · Économie","Actualités · Politique","Actualités · Culture","Actualités · Environnement","Actualités · Santé","Actualités · Éducation","Actualités · Justice"].includes(active)&&<NewsModule section={active.replace("Actualités · ","") as "Sport"|"Technologie"|"Sciences"|"Économie"|"Politique"|"Culture"|"Environnement"|"Santé"|"Éducation"|"Justice"}/>}
       {active==="Santé & activité"&&<HealthActivityModule/>}
       {active==="Mini-jeux"&&<MiniGamesModule/>}
-      {active!=="Accueil"&&!["Notes","Tâches & projets","Calendrier","Calculatrice","Finances","Abonnements","Recherche","Paramètres","Soutenir Noxyra","Avis et suggestions","Studio photo & vidéo","Retouche photo","Montage photo","Montage vidéo","Itinéraires","Carte","Carte des vents","Horloge mondiale","Boussole","Dictaphone","Mesureur de décibels","Compteur de points","Actualités · France","Actualités · Monde","Actualités · Sport","Actualités · Technologie","Actualités · Sciences","Actualités · Économie","Actualités · Politique","Actualités · Culture","Actualités · Environnement","Actualités · Santé","Actualités · Espace","Programme TV","Santé & activité","Mini-jeux"].includes(active)&&<ExtendedModule name={active}/>}
+      {active!=="Accueil"&&!["Notes","Tâches & projets","Calendrier","Calculatrice","Finances","Abonnements","Recherche","Paramètres","Soutenir Noxyra","Avis et suggestions","Studio photo & vidéo","Retouche photo","Montage photo","Montage vidéo","Itinéraires","Carte","Carte des vents","Horloge mondiale","Boussole","Dictaphone","Mesureur de décibels","Compteur de points","Actualités · France","Actualités · Monde","Actualités · Sport","Actualités · Technologie","Actualités · Sciences","Actualités · Économie","Actualités · Politique","Actualités · Culture","Actualités · Environnement","Actualités · Santé","Actualités · Espace","Programme TV","Génération d’images IA","Rédaction IA","Présentations IA","Santé & activité","Mini-jeux"].includes(active)&&<ExtendedModule name={active}/>}
       </ToolCustomizer>}
       <footer style={{marginTop:38,paddingTop:18,borderTop:"1px solid var(--line)",display:"flex",justifyContent:"space-between",gap:10,color:"#646b7c",fontSize:10}}><span>© 2026 Noxyra · YOUR SPACE, IN FLOW</span><span style={{display:"flex",gap:14}}><span>Confidentialité</span><span>Centre d'aide</span><button className="small-link" onClick={()=>navTo("Soutenir Noxyra")} style={{fontSize:10}}>Faire un don</button><span>Version 0.1</span></span></footer>
     </main>
