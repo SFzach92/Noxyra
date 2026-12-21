@@ -390,7 +390,7 @@ export function HealthActivityModule() {
   const [value,setValue]=useState("");
   const [detail,setDetail]=useState("");
   const [date,setDate]=useState(new Date().toISOString().slice(0,10));
-  const [tab,setTab]=useState<"journal"|"recettes"|"exercices">("journal");
+  const [tab]=useState<"journal">("journal");
   const [notice,setNotice]=useState("");
   useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem("noxyra-health-log-v1")||"[]");if(Array.isArray(saved))setEntries(saved.filter((x):x is HealthEntry=>x&&typeof x.id==="number"&&typeof x.date==="string"&&typeof x.category==="string"&&typeof x.value==="string"&&typeof x.detail==="string"));}catch{}setLoaded(true);},[]);
   useEffect(()=>{if(loaded)localStorage.setItem("noxyra-health-log-v1",JSON.stringify(entries));},[entries,loaded]);
@@ -408,9 +408,7 @@ export function HealthActivityModule() {
   };
   return <>
     <div className="section-head"><div><h1 className="module-title" style={{marginBottom:4}}>Santé & activité</h1><p className="module-sub">Suivez vos activités et habitudes de bien-être, puis retrouvez recettes équilibrées et exercices.</p></div><HeartPulse size={28}/></div>
-    <div className="form-row" style={{flexWrap:"wrap",marginBottom:14}}>
-      {([["journal","Mon suivi"],["recettes","Recettes équilibrées"],["exercices","Exercices musculaires"]] as const).map(([id,label])=><button key={id} className={tab===id?"primary":"soft-btn"} onClick={()=>setTab(id)}>{label}</button>)}
-    </div>
+    <div className="notice" style={{maxWidth:900}}>Votre journal personnel pour suivre vos activités, votre sommeil, votre hydratation et vos habitudes.</div>
     {tab==="journal"&&<>
       <div className="grid stats"><div className="card"><div className="stat-top">Données aujourd’hui</div><div className="stat-value">{todayEntries.length}</div></div><div className="card"><div className="stat-top">Activités</div><div className="stat-value">{metric("Activité")}</div></div><div className="card"><div className="stat-top">Sommeil noté</div><div className="stat-value">{metric("Sommeil")}</div></div><div className="card"><div className="stat-top">Hydratation notée</div><div className="stat-value">{metric("Hydratation")}</div></div></div>
       <div className="card" style={{maxWidth:900,marginTop:14}}>
