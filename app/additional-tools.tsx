@@ -281,79 +281,37 @@ export function TVGuideModule() {
 
 export function MiniGamesModule() {
   const values=["🍎","🚀","🎾","🌟","🎧","🚲","🍎","🚀","🎾","🌟","🎧","🚲"];
-  const [cards,setCards]=useState(values);
-  const [open,setOpen]=useState<number[]>([]);
-  const [matched,setMatched]=useState<number[]>([]);
-  const [moves,setMoves]=useState(0);
-  const [reactionPhase,setReactionPhase]=useState<"idle"|"waiting"|"ready"|"done">("idle");
-  const [reaction,setReaction]=useState<number|null>(null);
-  const reactionTimer=useRef<number|null>(null);
+  const [cards,setCards]=useState(values);const [open,setOpen]=useState<number[]>([]);const [matched,setMatched]=useState<number[]>([]);const [moves,setMoves]=useState(0);
+  const [reactionPhase,setReactionPhase]=useState<"idle"|"waiting"|"ready"|"done">("idle");const [reaction,setReaction]=useState<number|null>(null);const reactionTimer=useRef<number|null>(null);const startTime=useRef(0);
+  const [rps,setRps]=useState("");const [guess,setGuess]=useState("");const [guessTarget,setGuessTarget]=useState(()=>Math.floor(Math.random()*30)+1);const [guessHint,setGuessHint]=useState("Trouvez un nombre entre 1 et 30 en un minimum d’essais.");const [guessCount,setGuessCount]=useState(0);
+  const [mathAnswer,setMathAnswer]=useState("");const [mathA,setMathA]=useState(7);const [mathB,setMathB]=useState(4);const [mathScore,setMathScore]=useState(0);
+  const [tic,setTic]=useState<(string|null)[]>(Array(9).fill(null));const [ticTurn,setTicTurn]=useState("X");const [ticResult,setTicResult]=useState("");
+  const [board,setBoard]=useState<number[]>([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2]);const [best,setBest]=useState(2);
   const shuffle=()=>{setCards([...values].sort(()=>Math.random()-.5));setOpen([]);setMatched([]);setMoves(0);};
-  const flip=(index:number)=>{
-    if(open.length>=2||open.includes(index)||matched.includes(index))return;
-    const next=[...open,index];setOpen(next);
-    if(next.length===2){
-      setMoves(old=>old+1);
-      if(cards[next[0]]===cards[next[1]]){setMatched(old=>[...old,...next]);setOpen([]);}
-      else window.setTimeout(()=>setOpen([]),750);
-    }
-  };
+  const flip=(index:number)=>{if(open.length>=2||open.includes(index)||matched.includes(index))return;const next=[...open,index];setOpen(next);if(next.length===2){setMoves(old=>old+1);if(cards[next[0]]===cards[next[1]]){setMatched(old=>[...old,...next]);setOpen([]);}else window.setTimeout(()=>setOpen([]),750);}};
   useEffect(()=>()=>{if(reactionTimer.current!==null)window.clearTimeout(reactionTimer.current);},[]);
-  const startReaction=()=>{
-    if(reactionTimer.current!==null)window.clearTimeout(reactionTimer.current);
-    setReaction(null);setReactionPhase("waiting");
-    reactionTimer.current=window.setTimeout(()=>setReactionPhase("ready"),1200+Math.random()*2800);
-  };
-  const tapReaction=()=>{
-    if(reactionPhase==="waiting"){if(reactionTimer.current!==null)window.clearTimeout(reactionTimer.current);setReactionPhase("done");setReaction(-1);}
-    else if(reactionPhase==="ready"){setReaction(Math.round(performance.now()-startTime.current));setReactionPhase("done");}
-  };
-  const startTime=useRef(0);
-  const [dice,setDice]=useState<number|null>(null);
-  const [coin,setCoin]=useState("");
-  const [rps,setRps]=useState("");
-  const [guess,setGuess]=useState("");
-  const [guessTarget,setGuessTarget]=useState(()=>Math.floor(Math.random()*10)+1);
-  const [guessHint,setGuessHint]=useState("Trouvez un nombre entre 1 et 10.");
-  const [clickScore,setClickScore]=useState(0);
-  const [mathAnswer,setMathAnswer]=useState("");
-  const [mathA,setMathA]=useState(7);
-  const [mathB,setMathB]=useState(4);
-  const [mathScore,setMathScore]=useState(0);
-  const [colorTarget,setColorTarget]=useState("Violet");
-  const [colorMessage,setColorMessage]=useState("Choisissez la couleur mystère.");
-  const [sequence,setSequence]=useState(0);
-  const [wordAnswer,setWordAnswer]=useState("");
-  const [wordMessage,setWordMessage]=useState("Remettez les lettres dans l’ordre : TOCKER");
+  const startReaction=()=>{if(reactionTimer.current!==null)window.clearTimeout(reactionTimer.current);setReaction(null);setReactionPhase("waiting");reactionTimer.current=window.setTimeout(()=>setReactionPhase("ready"),1200+Math.random()*2800);};
+  const tapReaction=()=>{if(reactionPhase==="waiting"){if(reactionTimer.current!==null)window.clearTimeout(reactionTimer.current);setReactionPhase("done");setReaction(-1);}else if(reactionPhase==="ready"){setReaction(Math.round(performance.now()-startTime.current));setReactionPhase("done");}};
   useEffect(()=>{if(reactionPhase==="ready")startTime.current=performance.now();},[reactionPhase]);
-  const checkGuess=()=>{const n=Number(guess);if(!Number.isInteger(n)||n<1||n>10){setGuessHint("Entrez un nombre entier de 1 à 10.");return;}setGuessHint(n===guessTarget?"Bravo, trouvé !":n<guessTarget?"Plus grand !":"Plus petit !");};
-  const checkMath=()=>{if(Number(mathAnswer)===mathA+mathB){setMathScore(v=>v+1);setMathA(Math.floor(Math.random()*20)+1);setMathB(Math.floor(Math.random()*20)+1);setMathAnswer("");}else setMathAnswer("");};
-  const checkColor=(color:string)=>setColorMessage(color===colorTarget?"Bien joué, bonne couleur !":"Raté, essayez encore.");
+  const checkGuess=()=>{const n=Number(guess);if(!Number.isInteger(n)||n<1||n>30){setGuessHint("Entrez un entier entre 1 et 30.");return;}setGuessCount(v=>v+1);setGuessHint(n===guessTarget?"Bravo, trouvé en "+(guessCount+1)+" essai(s) !":n<guessTarget?"Plus grand !":"Plus petit !");};
+  const checkMath=()=>{if(Number(mathAnswer)===mathA+mathB){setMathScore(v=>v+1);setMathA(Math.floor(Math.random()*40)+10);setMathB(Math.floor(Math.random()*40)+10);setMathAnswer("");}else setMathAnswer("");};
+  const ticWinner=(b:(string|null)[])=>{const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(const line of lines){const [a,b1,d]=line;if(b[a]&&b[a]===b[b1]&&b[a]===b[d])return b[a];}return b.every(Boolean)?"Égalité":"";};
+  const playTic=(index:number)=>{if(tic[index]||ticResult)return;const next=[...tic];next[index]=ticTurn;const result=ticWinner(next);setTic(next);if(result)setTicResult(result);else setTicTurn(ticTurn==="X"?"O":"X");};
+  const resetTic=()=>{setTic(Array(9).fill(null));setTicTurn("X");setTicResult("");};
+  const move2048=(direction:"left"|"right"|"up"|"down")=>{const next=[...board];let changed=false;for(let line=0;line<4;line++){const ids=Array.from({length:4},(_,i)=>direction==="left"?line*4+i:direction==="right"?line*4+3-i:direction==="up"?i*4+line:(3-i)*4+line);const vals=ids.map(i=>next[i]).filter(Boolean);const merged:number[]=[];for(let i=0;i<vals.length;i++){if(vals[i]===vals[i+1]){merged.push(vals[i]*2);i++;}else merged.push(vals[i]);}while(merged.length<4)merged.push(0);ids.forEach((id,i)=>{if(next[id]!==merged[i])changed=true;next[id]=merged[i];});}if(!changed)return;const empty=next.map((v,i)=>v===0?i:-1).filter(i=>i>=0);if(empty.length){const pos=empty[Math.floor(Math.random()*empty.length)];next[pos]=Math.random()<.9?2:4;}setBoard(next);setBest(v=>Math.max(v,...next));};
+  const reset2048=()=>setBoard([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2]);
   return <>
-    <h1 className="module-title">Mini-jeux</h1><p className="module-sub">Quelques jeux rapides pour faire une pause.</p>
+    <h1 className="module-title">Mini-jeux</h1><p className="module-sub">Des jeux de mémoire, de réflexion, de logique et de stratégie. Les meilleurs scores sont affichés pendant la partie.</p>
     <div className="grid dashboard-grid">
-      <section className="card"><div className="section-head"><div><h2 style={{fontSize:16,margin:0}}>Jeu de mémoire</h2><p className="muted" style={{fontSize:11}}>Retrouvez les 6 paires.</p></div><span className="tag">{matched.length/2}/6 paires</span></div>
-        <div className="grid" style={{gridTemplateColumns:"repeat(4,minmax(0,1fr))",gap:8}}>{cards.map((emoji,index)=><button type="button" key={index} onClick={()=>flip(index)} className={matched.includes(index)?"primary":"soft-btn"} style={{minHeight:62,fontSize:25,justifyContent:"center"}}>{open.includes(index)||matched.includes(index)?emoji:"?"}</button>)}</div>
-        <div className="form-row" style={{marginTop:12}}><span className="muted" style={{fontSize:11}}>Coups : {moves}</span><button className="soft-btn" onClick={shuffle}><RotateCcw size={13}/> Recommencer</button></div>
-        {matched.length===12&&<span className="tag green">Bravo, toutes les paires sont trouvées !</span>}
-      </section>
-      <section className="card"><div className="section-head"><div><h2 style={{fontSize:16,margin:0}}>Test de réflexes</h2><p className="muted" style={{fontSize:11}}>Appuyez dès que la zone devient verte.</p></div><Timer size={20}/></div>
-        <button type="button" onClick={tapReaction} disabled={reactionPhase==="idle"} style={{width:"100%",minHeight:150,borderRadius:14,border:"1px solid var(--line)",background:reactionPhase==="ready"?"#167c59":reactionPhase==="waiting"?"#8a3543":"var(--surface-2, #202333)",color:"white",fontSize:17,fontWeight:800,cursor:reactionPhase==="idle"?"default":"pointer"}}>
-          {reactionPhase==="waiting"?"Pas encore…":reactionPhase==="ready"?"MAINTENANT !":reaction===-1?"Trop tôt !":reaction!==null?reaction+" ms":"Appuyez sur Démarrer"}
-        </button>
-        <button className="primary" style={{marginTop:12}} onClick={startReaction}>Démarrer le test</button>
-      </section>
+      <section className="card"><div className="section-head"><div><h2 style={{fontSize:16,margin:0}}>Jeu de mémoire</h2><p className="muted" style={{fontSize:11}}>Retrouvez les 6 paires.</p></div><span className="tag">{matched.length/2}/6 paires</span></div><div className="grid" style={{gridTemplateColumns:"repeat(4,minmax(0,1fr))",gap:8}}>{cards.map((emoji,index)=><button type="button" key={index} onClick={()=>flip(index)} className={matched.includes(index)?"primary":"soft-btn"} style={{minHeight:62,fontSize:25,justifyContent:"center"}}>{open.includes(index)||matched.includes(index)?emoji:"?"}</button>)}</div><div className="form-row" style={{marginTop:12}}><span className="muted" style={{fontSize:11}}>Coups : {moves}</span><button className="soft-btn" onClick={shuffle}><RotateCcw size={13}/> Recommencer</button></div>{matched.length===12&&<span className="tag green">Bravo, toutes les paires sont trouvées !</span>}</section>
+      <section className="card"><div className="section-head"><div><h2 style={{fontSize:16,margin:0}}>Test de réflexes</h2><p className="muted" style={{fontSize:11}}>Appuyez dès que la zone devient verte.</p></div><Timer size={20}/></div><button type="button" onClick={tapReaction} disabled={reactionPhase==="idle"} style={{width:"100%",minHeight:130,borderRadius:14,border:"1px solid var(--line)",background:reactionPhase==="ready"?"#167c59":reactionPhase==="waiting"?"#8a3543":"var(--surface-2, #202333)",color:"white",fontSize:17,fontWeight:800}}>{reactionPhase==="waiting"?"Pas encore…":reactionPhase==="ready"?"MAINTENANT !":reaction===-1?"Trop tôt !":reaction!==null?reaction+" ms":"Appuyez sur Démarrer"}</button><button className="primary" style={{marginTop:12}} onClick={startReaction}>Démarrer le test</button></section>
     </div>
     <div className="grid dashboard-grid" style={{marginTop:16}}>
-      <section className="card"><h2 style={{fontSize:15}}>🎲 Lancer de dé</h2><div className="stat-value">{dice??"—"}</div><button className="primary" onClick={()=>setDice(Math.floor(Math.random()*6)+1)}>Lancer le dé</button></section>
-      <section className="card"><h2 style={{fontSize:15}}>🪙 Pile ou face</h2><div className="stat-value">{coin||"—"}</div><button className="primary" onClick={()=>setCoin(Math.random()<.5?"Pile":"Face")}>Lancer la pièce</button></section>
+      <section className="card"><h2 style={{fontSize:15}}>⭕ Morpion</h2><p className="muted" style={{fontSize:11}}>Deux joueurs sur le même appareil · Tour de {ticTurn}</p><div className="grid" style={{gridTemplateColumns:"repeat(3,1fr)",gap:6,maxWidth:260}}>{tic.map((v,i)=><button key={i} className="soft-btn" onClick={()=>playTic(i)} style={{height:70,fontSize:26,justifyContent:"center"}}>{v||" "}</button>)}</div><p className="muted" style={{fontSize:12}}>{ticResult?ticResult==="Égalité"?"Match nul !":ticResult+" a gagné !":"À vous de jouer."}</p><button className="tiny-btn" onClick={resetTic}>Nouvelle partie</button></section>
+      <section className="card"><div className="section-head"><div><h2 style={{fontSize:15}}>🔢 2048</h2><p className="muted" style={{fontSize:11}}>Fusionnez les tuiles identiques pour atteindre 2048.</p></div><span className="tag">Record : {best}</span></div><div className="grid" style={{gridTemplateColumns:"repeat(4,1fr)",gap:5,maxWidth:320}}>{board.map((v,i)=><div key={i} style={{height:55,display:"grid",placeItems:"center",borderRadius:8,background:v?"#4a3e79":"#202331",fontWeight:800,fontSize:18,color:"white"}}>{v||""}</div>)}</div><div className="grid" style={{gridTemplateColumns:"repeat(3,1fr)",gap:6,maxWidth:320,marginTop:10}}><button className="tiny-btn" onClick={()=>move2048("left")}>← Gauche</button><button className="tiny-btn" onClick={()=>move2048("up")}>↑ Haut</button><button className="tiny-btn" onClick={()=>move2048("right")}>Droite →</button><button className="tiny-btn" style={{gridColumn:"2"}} onClick={()=>move2048("down")}>↓ Bas</button></div><button className="soft-btn" style={{marginTop:10}} onClick={reset2048}>Recommencer</button></section>
       <section className="card"><h2 style={{fontSize:15}}>✊ Pierre, feuille, ciseaux</h2><div className="muted" style={{fontSize:12,minHeight:24}}>{rps||"Faites votre choix."}</div><div className="form-row">{["Pierre","Feuille","Ciseaux"].map(choice=><button className="soft-btn" key={choice} onClick={()=>{const cpu=["Pierre","Feuille","Ciseaux"][Math.floor(Math.random()*3)];setRps("Vous : "+choice+" · Noxyra : "+cpu+" — "+(choice===cpu?"Égalité":(choice==="Pierre"&&cpu==="Ciseaux")||(choice==="Feuille"&&cpu==="Pierre")||(choice==="Ciseaux"&&cpu==="Feuille")?"Gagné !":"Perdu !"));}}>{choice}</button>)}</div></section>
-      <section className="card"><h2 style={{fontSize:15}}>🔢 Nombre mystère</h2><input className="field" type="number" min="1" max="10" value={guess} onChange={e=>setGuess(e.target.value)} placeholder="1 à 10"/><p className="muted" style={{fontSize:11}}>{guessHint}</p><div className="form-row"><button className="primary" onClick={checkGuess}>Vérifier</button><button className="soft-btn" onClick={()=>{setGuessTarget(Math.floor(Math.random()*10)+1);setGuess("");setGuessHint("Nouvelle partie : trouvez le nombre.");}}>Rejouer</button></div></section>
-      <section className="card"><h2 style={{fontSize:15}}>👆 Compteur de clics</h2><div className="stat-value">{clickScore}</div><div className="form-row"><button className="primary" onClick={()=>setClickScore(v=>v+1)}>+1 clic</button><button className="soft-btn" onClick={()=>setClickScore(0)}>Remise à zéro</button></div></section>
+      <section className="card"><h2 style={{fontSize:15}}>Nombre mystère</h2><p className="muted" style={{fontSize:11}}>Trouvez un nombre entre 1 et 30.</p><input className="field" type="number" min="1" max="30" value={guess} onChange={e=>setGuess(e.target.value)} placeholder="Votre proposition"/><p className="muted" style={{fontSize:11}}>{guessHint}</p><div className="form-row"><button className="primary" onClick={checkGuess}>Vérifier</button><button className="soft-btn" onClick={()=>{setGuessTarget(Math.floor(Math.random()*30)+1);setGuess("");setGuessCount(0);setGuessHint("Nouvelle partie : trouvez le nombre.");}}>Rejouer</button></div></section>
       <section className="card"><h2 style={{fontSize:15}}>🧠 Calcul mental</h2><div className="stat-value" style={{fontSize:25}}>{mathA} + {mathB} = ?</div><input className="field" type="number" value={mathAnswer} onChange={e=>setMathAnswer(e.target.value)} placeholder="Votre réponse"/><p className="muted" style={{fontSize:11}}>Bonnes réponses : {mathScore}</p><button className="primary" style={{marginTop:8}} onClick={checkMath}>Valider</button></section>
-      <section className="card"><h2 style={{fontSize:15}}>🎨 Couleur mystère</h2><p className="muted" style={{fontSize:12}}>{colorMessage}</p><div className="form-row">{["Violet","Bleu","Vert"].map(color=><button className="soft-btn" key={color} onClick={()=>{checkColor(color);if(color===colorTarget)setColorTarget(["Violet","Bleu","Vert"][Math.floor(Math.random()*3)]);}}>{color}</button>)}</div></section>
-      <section className="card"><h2 style={{fontSize:15}}>🔁 Suite logique</h2><div className="stat-value" style={{fontSize:25}}>2 · 4 · 6 · 8 · ?</div><div className="form-row"><button className="primary" onClick={()=>setSequence(v=>v+1)}>10</button><button className="soft-btn" onClick={()=>setSequence(0)}>Recommencer</button></div><p className="muted" style={{fontSize:11}}>{sequence?"Bravo, la suite continue de 2 en 2 !":"Trouvez le prochain nombre."}</p></section>
-      <section className="card"><h2 style={{fontSize:15}}>🔤 Mot mélangé</h2><div className="stat-value" style={{fontSize:25}}>T O C K E R</div><input className="field" value={wordAnswer} onChange={e=>setWordAnswer(e.target.value)} placeholder="Quel est le mot ?"/><p className="muted" style={{fontSize:11}}>{wordMessage}</p><button className="primary" style={{marginTop:8}} onClick={()=>setWordMessage(wordAnswer.trim().toUpperCase()==="ROCKET"?"Bravo, c’était ROCKET !":"Indice : un engin qui va dans l’espace.")}>Vérifier</button></section>
     </div>
   </>;
 }
