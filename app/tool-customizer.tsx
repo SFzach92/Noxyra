@@ -20,9 +20,9 @@ export default function ToolCustomizer({name,children}:{name:string;children:Rea
  const [pref,setPref]=useState<Pref>(defaults);
  const [detected,setDetected]=useState<Block[]>([]);
  const contentRef=useRef<HTMLDivElement>(null);
- const key="noxyra-tool-pref-"+name;
+ const key="noxyra-tool-pref-v2-"+name;
 
- useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem(key)||"{}");setPref({...defaults,...saved,blocks:Array.isArray(saved.blocks)?saved.blocks:[]});}catch{setPref(defaults);}},[key]);
+ useEffect(()=>{try{const current=localStorage.getItem(key);if(current){const saved=JSON.parse(current);setPref({...defaults,...saved,blocks:[]});return;}const legacy=JSON.parse(localStorage.getItem("noxyra-tool-pref-"+name)||"{}");const migrated={...defaults,...legacy,blocks:[]};setPref(migrated);localStorage.setItem(key,JSON.stringify(migrated));}catch{setPref(defaults);}},[key,name]);
 
  useEffect(()=>{
   const root=contentRef.current;if(!root)return;
@@ -61,7 +61,7 @@ export default function ToolCustomizer({name,children}:{name:string;children:Rea
  };
  const reset=()=>{setPref(defaults);localStorage.setItem(key,JSON.stringify(defaults));const root=contentRef.current;root?.querySelectorAll<HTMLElement>("[data-noxyra-custom-key]").forEach(el=>{el.style.display="";el.style.order="";});};
 
- return <div style={{"--tool-font":pref.font+"%","--tool-accent":pref.accent,"--tool-radius":pref.rounded+"px"} as CSSProperties} className={"tool-personalized "+(pref.compact?"tool-compact ":"")+(pref.hideIntro?"tool-hide-intro ":"")+(pref.wide?"tool-wide":"")}>
+ return <div style={{"--tool-font":pref.font+"%","--tool-scale":String(pref.font/100),"--tool-accent":pref.accent,"--tool-radius":pref.rounded+"px"} as CSSProperties} className={"tool-personalized "+(pref.compact?"tool-compact ":"")+(pref.hideIntro?"tool-hide-intro ":"")+(pref.wide?"tool-wide":"")}>
   <div className="tool-customizer-bar"><span><SlidersHorizontal size={14}/> Personnaliser cet outil</span><button className="soft-btn" onClick={()=>setOpen(!open)}>{open?"Fermer":"Mes préférences"}</button></div>
   {open&&<div className="card tool-customizer-panel">
    <div className="section-head"><div><h3 style={{fontSize:14,margin:0}}>Votre affichage · {name}</h3><p className="muted" style={{fontSize:11,marginTop:4}}>Réglages propres à cet outil, enregistrés automatiquement sur cet appareil.</p></div><button className="tiny-btn" onClick={reset}><RotateCcw size={12}/> Tout réinitialiser</button></div>
@@ -73,6 +73,6 @@ export default function ToolCustomizer({name,children}:{name:string;children:Rea
    <div className="notice" style={{marginTop:12,fontSize:11}}><Check size={13} style={{display:"inline"}}/> Les réglages s'appliquent immédiatement et restent enregistrés pour cet outil.</div>
   </div>}
   <div className="tool-customizer-content" ref={contentRef}>{children}</div>
-  <style jsx>{`.tool-personalized{font-size:var(--tool-font)}.tool-personalized :global(.card){border-radius:var(--tool-radius)}.tool-personalized :global(.primary){background:linear-gradient(135deg,var(--tool-accent),#6e5be7)}.tool-compact :global(.card){padding:12px}.tool-compact :global(.grid){gap:9px}.tool-hide-intro :global(.module-sub){display:none}.tool-wide{max-width:none}.tool-customizer-bar{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px;color:var(--muted);font-size:11px}.tool-customizer-bar span{display:flex;align-items:center;gap:7px}.tool-customizer-panel{margin-bottom:16px}.tool-customizer-content{min-width:0;zoom:calc(var(--tool-font) / 100)}.custom-block-row{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--line)}.custom-block-label{flex:1;min-width:0;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.custom-block-row button:disabled{opacity:.3;cursor:not-allowed}`}</style>
+  <style jsx>{`.tool-personalized{font-size:var(--tool-font)}.tool-personalized :global(.card){border-radius:var(--tool-radius)}.tool-personalized :global(.primary){background:linear-gradient(135deg,var(--tool-accent),#6e5be7)}.tool-compact :global(.card){padding:12px}.tool-compact :global(.grid){gap:9px}.tool-hide-intro :global(.module-sub){display:none}.tool-wide{max-width:none}.tool-customizer-bar{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px;color:var(--muted);font-size:11px}.tool-customizer-bar span{display:flex;align-items:center;gap:7px}.tool-customizer-panel{margin-bottom:16px}.tool-customizer-content{min-width:0;zoom:var(--tool-scale)}.custom-block-row{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--line)}.custom-block-label{flex:1;min-width:0;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.custom-block-row button:disabled{opacity:.3;cursor:not-allowed}`}</style>
  </div>;
 }
