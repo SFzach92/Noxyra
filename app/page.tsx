@@ -8,7 +8,7 @@ import CalculatorModule from "./calculator-module";
 import NavigationTools from "./navigation-tools";
 import ToolCustomizer from "./tool-customizer";
 import { PracticalTools, NewsModule, TVGuideModule, MiniGamesModule, HealthActivityModule } from "./additional-tools";
-import { Box, Languages, Activity, AlarmClock, ArrowUpRight, BarChart3, Bell, BookOpen, BriefcaseBusiness, CalendarDays, Check, CheckSquare, ChevronRight, CircleHelp, Clock3, Cloud, Code2, Compass, CreditCard, FileText, FolderOpen, Gamepad2, Globe2, GraduationCap, HeartPulse, Image as ImageIcon, LayoutDashboard, LockKeyhole, MapPin, Menu, MessageCircle, Mic, MoreHorizontal, Music2, Newspaper, Plus, Route, Search, Settings, ShoppingCart, SlidersHorizontal, ShieldCheck, Sparkles, StickyNote, Table2, Target, Timer, Tv, Users, Video, Volume2, Wallet, WandSparkles, Wind, X, Zap } from "lucide-react";
+import { Box, Languages, Activity, AlarmClock, ArrowUpRight, BarChart3, Bell, BookOpen, BriefcaseBusiness, CalendarDays, Check, CheckSquare, ChevronRight, CircleHelp, Clock3, Cloud, Code2, Compass, CreditCard, FileText, FolderOpen, Gamepad2, Globe2, GraduationCap, HeartPulse, Image as ImageIcon, LayoutDashboard, LifeBuoy, LockKeyhole, MapPin, Menu, MessageCircle, Mic, MoreHorizontal, Music2, Newspaper, Plus, Route, Search, Settings, ShoppingCart, SlidersHorizontal, ShieldCheck, Sparkles, StickyNote, Table2, Target, Timer, Tv, Users, Video, Volume2, Wallet, WandSparkles, Wind, X, Zap } from "lucide-react";
 
 type Note = { id:number; title:string; body:string; date:string };
 type Task = { id:number; title:string; done:boolean; priority:string };
@@ -242,6 +242,16 @@ export default function Home() {
           <div className="section-head"><h2 style={{fontSize:15,margin:0}}>Accueil & affichage</h2><LayoutDashboard size={18}/></div>
           <p className="muted" style={{fontSize:12}}>Retrouvez les réglages de votre tableau de bord et ses blocs personnalisables.</p>
           <button className="soft-btn" onClick={()=>navTo("Accueil")}>Ouvrir la personnalisation de l’accueil</button>
+        </section>
+        <section className="card" style={{maxWidth:900,marginBottom:14}}>
+          <div className="section-head"><h2 style={{fontSize:15,margin:0}}>Données & confidentialité</h2><ShieldCheck size={18}/></div>
+          <p className="muted" style={{fontSize:12,lineHeight:1.6}}>Vos réglages et historiques locaux restent enregistrés dans ce navigateur. Exportez une sauvegarde de vos données Noxyra avant de changer d’appareil.</p>
+          <div className="form-row"><button className="soft-btn" onClick={()=>{const data=Object.fromEntries(Object.keys(localStorage).filter(key=>key.startsWith("noxyra-")).map(key=>[key,localStorage.getItem(key)]));const blob=new Blob([JSON.stringify({app:"Noxyra",exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="noxyra-sauvegarde.json";link.click();URL.revokeObjectURL(url);}}>Exporter mes données</button><button className="soft-btn" onClick={()=>setNotice("Pour supprimer les données locales, utilisez les paramètres de votre navigateur. Pensez à exporter une sauvegarde avant toute suppression.")}>Aide sur les données locales</button></div>
+        </section>
+        <section className="card" style={{maxWidth:900,marginBottom:14}}>
+          <div className="section-head"><h2 style={{fontSize:15,margin:0}}>Aide & assistance</h2><LifeBuoy size={18}/></div>
+          <p className="muted" style={{fontSize:12}}>Retrouvez les conseils d’utilisation et signalez un problème depuis le centre d’aide ou les avis.</p>
+          <div className="form-row"><button className="soft-btn" onClick={()=>navTo("Aide")}>Centre d’aide</button><button className="soft-btn" onClick={()=>navTo("Avis et suggestions")}>Avis et suggestions</button></div>
         </section>
         <section className="card" style={{maxWidth:900,marginBottom:14}}>
           <div className="section-head"><h2 style={{fontSize:15,margin:0}}>Notifications</h2><Bell size={18}/></div>
