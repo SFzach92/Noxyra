@@ -248,7 +248,7 @@ export function NewsModule({section}:{section:"France"|"Monde"|"Sport"|"Technolo
       <div style={{display:"grid",gap:10,marginTop:12}}>
         {items.map((item,index)=><article className="news-article" key={item.link||index}>
           <a className="news-image-link" href={item.link} target="_blank" rel="noopener noreferrer" aria-label={"Lire : "+item.title}>
-            <img className="news-image" src={newsImageFor(item.title,section,index)} alt="" loading="lazy" onError={event=>{event.currentTarget.style.visibility="hidden";}}/>
+            <img className="news-image" src={item.thumbnail||newsImageFor(item.title,section,index)} alt="" loading="lazy" onError={event=>{event.currentTarget.style.visibility="hidden";}}/>
           </a>
           <div className="news-article-body">
             <span className="tag">{section}</span>
