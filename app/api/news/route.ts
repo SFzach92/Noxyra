@@ -11,7 +11,8 @@ const categories: Record<string, string> = {
   Culture: "culture cinéma musique",
   Environnement: "environnement climat",
   Santé: "santé médecine",
-  Espace: "espace astronomie"
+  Éducation: "éducation enseignement école université",
+  Justice: "justice tribunal droit société"
 };
 
 function decode(value: string) {
