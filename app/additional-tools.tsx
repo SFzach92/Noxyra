@@ -102,6 +102,7 @@ function VoiceRecorder() {
 function DecibelMeter() {
   const [measuring,setMeasuring]=useState(false);
   const [level,setLevel]=useState<number|null>(null);
+  const [unit,setUnit]=useState<"dbfs"|"percent"|"index">("dbfs");
   const [error,setError]=useState("");
   const streamRef=useRef<MediaStream|null>(null);
   const contextRef=useRef<AudioContext|null>(null);
@@ -133,12 +134,13 @@ function DecibelMeter() {
   return <>
     <h1 className="module-title">Mesureur de son</h1><p className="module-sub">Suivez le niveau sonore capté par le microphone.</p>
     <div className="card" style={{maxWidth:700,textAlign:"center"}}>
-      <div className="eyebrow">NIVEAU NUMÉRIQUE DU MICROPHONE</div>
-      <div className="stat-value" style={{fontSize:42,margin:"15px 0"}}>{level===null?"—":level.toFixed(1)+" dBFS"}</div>
+      <div className="eyebrow">MESURE DU NIVEAU SONORE</div>
+      <label className="editor-label" style={{maxWidth:300,margin:"12px auto 0",textAlign:"left"}}>Unité de mesure<select className="field" value={unit} onChange={event=>setUnit(event.target.value as "dbfs"|"percent"|"index")}><option value="dbfs">Décibels numériques (dBFS)</option><option value="percent">Amplitude du signal (%)</option><option value="index">Indice sonore (0 à 100)</option></select></label>
+      <div className="stat-value" style={{fontSize:42,margin:"15px 0"}}>{level===null?"—":unit==="dbfs"?level.toFixed(1)+" dBFS":unit==="percent"?(Math.pow(10,level/20)*100).toFixed(1)+" %":Math.max(0,Math.min(100,(level+60)/60*100)).toFixed(0)+" / 100"}</div>
       <div className="progress" style={{height:12}}><span style={{width:level===null?"0%":Math.max(0,Math.min(100,(level+60)/60*100))+"%"}}/></div>
       <button className="primary" style={{marginTop:16}} onClick={measuring?stop:start}><Mic size={15}/>{measuring?"Arrêter la mesure":"Démarrer la mesure"}</button>
       {error&&<p role="alert" style={{color:"#ef7777",fontSize:12}}>{error}</p>}
-      <p className="muted" style={{fontSize:11,lineHeight:1.7,marginTop:14}}>Ce résultat est un niveau numérique dBFS relatif, pas une mesure acoustique calibrée en dB SPL. La précision dépend du microphone et de son réglage ; cet outil ne remplace pas un sonomètre certifié.</p>
+      <p className="muted" style={{fontSize:11,lineHeight:1.7,marginTop:14}}>Le dBFS mesure le niveau numérique du microphone. Les modes pourcentage et indice sont des conversions relatives du signal, pas des décibels acoustiques dB SPL calibrés. La précision dépend du microphone ; cet outil ne remplace pas un sonomètre certifié.</p>
     </div>
   </>;
 }
@@ -172,7 +174,7 @@ function TeamCounter() {
         {teams.map(team=><div className="item-card" key={team.id}>
           <div className="section-head"><strong>{team.name}</strong><button className="tiny-btn" aria-label={"Supprimer "+team.name} onClick={()=>setTeams(old=>old.filter(x=>x.id!==team.id))}><Trash2 size={13}/></button></div>
           <div className="stat-value" style={{fontSize:38,textAlign:"center",margin:"12px 0"}}>{team.score}</div>
-          <div className="form-row" style={{justifyContent:"center"}}><button className="soft-btn" onClick={()=>setTeams(old=>old.map(x=>x.id===team.id?{...x,score:Math.max(0,x.score-1)}:x))}>−1</button><button className="primary" onClick={()=>setTeams(old=>old.map(x=>x.id===team.id?{...x,score:x.score+1}:x))}>+1</button><button className="tiny-btn" onClick={()=>setTeams(old=>old.map(x=>x.id===team.id?{...x,score:0}:x))}><RotateCcw size={13}/> Remise à zéro</button></div>
+          <div className="form-row" style={{justifyContent:"center"}}><button className="soft-btn" onClick={()=>setTeams(old=>old.map(x=>x.id===team.id?{...x,score:x.score-1}:x))}>−1</button><button className="primary" onClick={()=>setTeams(old=>old.map(x=>x.id===team.id?{...x,score:x.score+1}:x))}>+1</button><button className="tiny-btn" onClick={()=>setTeams(old=>old.map(x=>x.id===team.id?{...x,score:0}:x))}><RotateCcw size={13}/> Remise à zéro</button></div>
         </div>)}
       </div>
       {!teams.length&&<div className="empty" style={{marginTop:14}}>Créez votre première équipe pour commencer à compter.</div>}
@@ -185,9 +187,17 @@ type NewsArticle={title:string;link:string;pubDate?:string;description?:string;a
 const newsFeeds:Record<string,{title:string;url:string}> = {
   "France":{title:"À la une en France",url:"https://news.google.com/rss?hl=fr&gl=FR&ceid=FR:fr"},
   "Monde":{title:"Actualités internationales",url:"https://news.google.com/rss/headlines/section/world?hl=fr&gl=FR&ceid=FR:fr"},
-  "Sport & technologie":{title:"Sport & technologie",url:"https://news.google.com/rss/search?q=sport%20OR%20technologie&hl=fr&gl=FR&ceid=FR:fr"}
+  "Sport":{title:"Actualités sportives",url:"https://news.google.com/rss/search?q=sport&hl=fr&gl=FR&ceid=FR:fr"},
+  "Technologie":{title:"Technologie & numérique",url:"https://news.google.com/rss/search?q=technologie%20OR%20intelligence%20artificielle&hl=fr&gl=FR&ceid=FR:fr"},
+  "Sciences":{title:"Sciences",url:"https://news.google.com/rss/search?q=sciences%20OR%20recherche&hl=fr&gl=FR&ceid=FR:fr"},
+  "Économie":{title:"Économie",url:"https://news.google.com/rss/search?q=%C3%A9conomie%20OR%20entreprises&hl=fr&gl=FR&ceid=FR:fr"},
+  "Politique":{title:"Politique",url:"https://news.google.com/rss/search?q=politique%20France%20OR%20Europe&hl=fr&gl=FR&ceid=FR:fr"},
+  "Culture":{title:"Culture",url:"https://news.google.com/rss/search?q=culture%20OR%20cin%C3%A9ma%20OR%20musique&hl=fr&gl=FR&ceid=FR:fr"},
+  "Environnement":{title:"Environnement & climat",url:"https://news.google.com/rss/search?q=environnement%20OR%20climat&hl=fr&gl=FR&ceid=FR:fr"},
+  "Santé":{title:"Santé",url:"https://news.google.com/rss/search?q=sant%C3%A9%20OR%20m%C3%A9decine&hl=fr&gl=FR&ceid=FR:fr"},
+  "Espace":{title:"Espace & astronomie",url:"https://news.google.com/rss/search?q=espace%20OR%20astronomie%20OR%20NASA&hl=fr&gl=FR&ceid=FR:fr"}
 };
-export function NewsModule({section}:{section:"France"|"Monde"|"Sport & technologie"}) {
+export function NewsModule({section}:{section:"France"|"Monde"|"Sport"|"Technologie"|"Sciences"|"Économie"|"Politique"|"Culture"|"Environnement"|"Santé"|"Espace"}) {
   const [items,setItems]=useState<NewsArticle[]>([]);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
@@ -211,16 +221,23 @@ export function NewsModule({section}:{section:"France"|"Monde"|"Sport & technolo
     return()=>{cancelled=true;};
   },[feed.url,reloadKey]);
   return <>
-    <div className="section-head"><div><h1 className="module-title" style={{marginBottom:4}}>Actualités · {section}</h1><p className="module-sub">Les derniers articles du flux sélectionné, mis à jour en ligne.</p></div><Newspaper size={28}/></div>
-    <div className="card" style={{maxWidth:980}}>
-      <div className="section-head"><span className="tag">Flux RSS · Google Actualités</span><button className="soft-btn" onClick={()=>setReloadKey(value=>value+1)}><RotateCcw size={13}/> Actualiser la page</button></div>
+    <div className="section-head"><div><div className="eyebrow">LE FIL D’INFORMATION NOXYRA</div><h1 className="module-title" style={{marginBottom:4}}>Actualités · {section}</h1><p className="module-sub">Les dernières informations de la rubrique, actualisées depuis des flux de presse.</p></div><Newspaper size={30}/></div>
+    <div className="card news-panel" style={{maxWidth:1100}}>
+      <div className="section-head"><span className="tag">● En direct · Flux RSS</span><button className="soft-btn" onClick={()=>setReloadKey(value=>value+1)}><RotateCcw size={13}/> Actualiser</button></div>
       {loading&&<p className="muted">Chargement des articles…</p>}
       {error&&<div className="notice" role="alert">{error}<p className="muted" style={{fontSize:11}}>Réessayez plus tard ou ouvrez le site d’actualités dans votre navigateur.</p></div>}
       <div style={{display:"grid",gap:10,marginTop:12}}>
-        {items.map((item,index)=><article className="item-card" key={item.link||index}>
-          <a href={item.link} target="_blank" rel="noopener noreferrer" style={{fontWeight:700,fontSize:14,color:"var(--text)",textDecoration:"none"}}>{item.title}</a>
-          {item.pubDate&&<p className="muted" style={{fontSize:10,margin:"6px 0"}}>{new Date(item.pubDate).toLocaleString("fr-FR")}{item.author?" · "+item.author:""}</p>}
-          {item.description&&<p className="muted" style={{fontSize:12,lineHeight:1.6,marginBottom:0}}>{item.description.replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").slice(0,360)}</p>}
+        {items.map((item,index)=><article className="news-article" key={item.link||index}>
+          <a className="news-image-link" href={item.link} target="_blank" rel="noopener noreferrer" aria-label={"Lire : "+item.title}>
+            <img className="news-image" src={item.thumbnail||"https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=900&q=80"} alt="" loading="lazy" onError={event=>{event.currentTarget.style.visibility="hidden";}}/>
+          </a>
+          <div className="news-article-body">
+            <span className="tag">{section}</span>
+            <a href={item.link} target="_blank" rel="noopener noreferrer" className="news-title">{item.title}</a>
+            {item.pubDate&&<p className="muted" style={{fontSize:10,margin:"4px 0"}}>{new Date(item.pubDate).toLocaleString("fr-FR")}{item.author?" · "+item.author:""}</p>}
+            {item.description&&<p className="muted news-description">{item.description.replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").slice(0,360)}</p>}
+            <a href={item.link} target="_blank" rel="noopener noreferrer" className="news-read">Lire l’article <ExternalLink size={12}/></a>
+          </div>
         </article>)}
       </div>
       {!loading&&!error&&!items.length&&<div className="empty">Aucun article reçu pour le moment.</div>}
