@@ -98,6 +98,7 @@ export default function Home() {
   const [showSavingsGoal,setShowSavingsGoal] = useState(true);
   const [hiddenTools,setHiddenTools] = useState<string[]>([]);
   const [sidebarOrder,setSidebarOrder] = useState<string[]>([]);
+  const [toolToCustomize,setToolToCustomize] = useState("Notes");
 
   useEffect(()=>{
     try {
@@ -231,6 +232,16 @@ export default function Home() {
             <label className="editor-label">Thème<select className="field" value={theme} onChange={event=>setTheme(event.target.value as "dark"|"light"|"system")}><option value="dark">Sombre</option><option value="light">Clair</option><option value="system">Selon mon appareil</option></select></label>
             <label className="editor-label">Langue<select className="field" value={language} onChange={event=>setLanguage(event.target.value)}><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option><option value="it">Italiano</option></select></label>
           </div>
+        </section>
+        <section className="card" style={{maxWidth:900,marginBottom:14}}>
+          <div className="section-head"><h2 style={{fontSize:15,margin:0}}>Personnalisation indépendante des outils</h2><SlidersHorizontal size={18}/></div>
+          <p className="muted" style={{fontSize:12,lineHeight:1.6}}>Chaque outil possède ses propres réglages d’affichage : taille du texte, couleur, densité, largeur et visibilité des blocs. Choisissez un outil pour ouvrir sa page et accéder à « Personnaliser cet outil ».</p>
+          <div className="form-row"><select className="field" value={toolToCustomize} onChange={event=>setToolToCustomize(event.target.value)}>{navigation.flatMap(group=>group.items.map(([label])=>label)).filter(label=>!["Accueil","Paramètres","Avis et suggestions","Soutenir Noxyra"].includes(label)).map(label=><option key={label}>{label}</option>)}</select><button className="primary" onClick={()=>navTo(toolToCustomize)}>Personnaliser cet outil</button></div>
+        </section>
+        <section className="card" style={{maxWidth:900,marginBottom:14}}>
+          <div className="section-head"><h2 style={{fontSize:15,margin:0}}>Accueil & affichage</h2><LayoutDashboard size={18}/></div>
+          <p className="muted" style={{fontSize:12}}>Retrouvez les réglages de votre tableau de bord et ses blocs personnalisables.</p>
+          <button className="soft-btn" onClick={()=>navTo("Accueil")}>Ouvrir la personnalisation de l’accueil</button>
         </section>
         <section className="card" style={{maxWidth:900,marginBottom:14}}>
           <div className="section-head"><h2 style={{fontSize:15,margin:0}}>Notifications</h2><Bell size={18}/></div>
