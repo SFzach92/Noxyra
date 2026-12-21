@@ -22,7 +22,7 @@ export default function ToolCustomizer({name,children}:{name:string;children:Rea
  const contentRef=useRef<HTMLDivElement>(null);
  const key="noxyra-tool-pref-v2-"+name;
 
- useEffect(()=>{try{const current=localStorage.getItem(key);if(current){const saved=JSON.parse(current);setPref({...defaults,...saved,blocks:[]});return;}const legacy=JSON.parse(localStorage.getItem("noxyra-tool-pref-"+name)||"{}");const migrated={...defaults,...legacy,blocks:[]};setPref(migrated);localStorage.setItem(key,JSON.stringify(migrated));}catch{setPref(defaults);}},[key,name]);
+ useEffect(()=>{try{const current=localStorage.getItem(key);if(current){const saved=JSON.parse(current);setPref({...defaults,...saved,blocks:Array.isArray(saved.blocks)?saved.blocks:[]});return;}const legacy=JSON.parse(localStorage.getItem("noxyra-tool-pref-"+name)||"{}");const migrated={...defaults,...legacy,blocks:[]};setPref(migrated);localStorage.setItem(key,JSON.stringify(migrated));}catch{setPref(defaults);}},[key,name]);
 
  useEffect(()=>{
   const root=contentRef.current;if(!root)return;
