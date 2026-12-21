@@ -17,19 +17,19 @@ type EventItem = { id:number; title:string; date:string; time:string; descriptio
 type MoneyItem = { id:number; label:string; amount:number; kind:"income"|"expense"; date:string; category:string };
 type HomeWidget = "stats"|"tasks"|"shortcuts"|"event"|"custom";
 const defaultHomeWidgets:HomeWidget[] = ["stats","tasks","shortcuts","event"];
-const defaultHomeShortcuts = ["Notes","Calendrier","Assistant IA","Documents","Finances","Convertisseur de monnaies","Météo","Minuteur","Retouche photo","Montage photo","Montage vidéo","Itinéraires","Explorer la planète","Circulation","Santé & activité"];
+const defaultHomeShortcuts = ["Notes","Calendrier","Assistant IA","Documents","Finances","Convertisseur de monnaies","Météo","Minuteur","Retouche photo","Montage photo","Montage vidéo","Itinéraires","Mini-jeux","Actualités · France"];
 
 const navigation = [
   { label:"ESPACE DE TRAVAIL", items:[["Accueil",LayoutDashboard],["Assistant IA",Sparkles],["Documents",FolderOpen],["Tâches & projets",CheckSquare]] },
-  { label:"CRÉER & GÉRER", items:[["Entreprise",BriefcaseBusiness],["Études",GraduationCap],["Génération d’images IA",Sparkles],["Studio 3D",Box],["Rédaction & présentations",FileText]] },
+  { label:"CRÉER & GÉRER", items:[["Entreprise",BriefcaseBusiness],["Génération d’images IA",Sparkles],["Studio 3D",Box],["Rédaction & présentations",FileText]] },
   { label:"PHOTO & VIDÉO", items:[["Retouche photo",SlidersHorizontal],["Montage photo",ImageIcon],["Montage vidéo",Video]] },
   { label:"COMMUNICATION", items:[["Communication",MessageCircle]] },
-  { label:"NAVIGATION", items:[["Itinéraires",Route],["Explorer la planète",Globe2],["Circulation",MapPin]] },
+  { label:"NAVIGATION", items:[["Itinéraires",Route]] },
   { label:"MÉTÉO", items:[["Météo",Cloud],["Carte des vents",Wind]] },
-  { label:"ACTUALITÉS", items:[["Actualités · France",Newspaper],["Actualités · Monde",Newspaper],["Actualités · Sport & tech",Newspaper]] },
+  { label:"ACTUALITÉS", items:[["Actualités · France",Newspaper],["Actualités · Monde",Newspaper],["Actualités · Sport",Newspaper],["Actualités · Technologie",Newspaper],["Actualités · Sciences",Newspaper],["Actualités · Économie",Newspaper],["Actualités · Politique",Newspaper],["Actualités · Culture",Newspaper],["Actualités · Environnement",Newspaper],["Actualités · Santé",Newspaper],["Actualités · Espace",Newspaper]] },
   { label:"SANTÉ & ACTIVITÉ", items:[["Santé & activité",HeartPulse]] },
-  { label:"MÉDIAS & LOISIRS", items:[["Programme TV",Tv],["Mini-jeux",Gamepad2]] },
-  { label:"OUTILS PRATIQUES", items:[["Finances",Wallet],["Automatisations",WandSparkles],["Calculatrice",Activity],["Boussole",Compass],["Dictaphone",Mic],["Reconnaissance musicale",Music2],["Mesureur de décibels",Volume2],["Compteur de points",Target],["Comparateur de prix",ShoppingCart],["Calendrier",CalendarDays],["Chronomètre",Timer],["Compteur de texte",FileText],["Convertisseur de fichiers",FileText],["Convertisseur de monnaies",CreditCard],["Convertisseur d’unités",SlidersHorizontal],["Développeur",Code2],["Générateur de mots de passe",ShieldCheck],["Horloge",Clock3],["Liste de courses",ShoppingCart],["Minuteur",AlarmClock],["Notes",StickyNote],["Rappels",Bell],["Tableau Excel",Table2],["Traduction",Languages]] },
+  { label:"MÉDIAS & LOISIRS", items:[["Mini-jeux",Gamepad2]] },
+  { label:"OUTILS PRATIQUES", items:[["Finances",Wallet],["Automatisations",WandSparkles],["Calculatrice",Activity],["Boussole",Compass],["Dictaphone",Mic],["Mesureur de décibels",Volume2],["Compteur de points",Target],["Calendrier",CalendarDays],["Chronomètre",Timer],["Compteur de texte",FileText],["Convertisseur de fichiers",FileText],["Convertisseur de monnaies",CreditCard],["Convertisseur d’unités",SlidersHorizontal],["Développeur",Code2],["Générateur de mots de passe",ShieldCheck],["Horloge",Clock3],["Liste de courses",ShoppingCart],["Minuteur",AlarmClock],["Notes",StickyNote],["Rappels",Bell],["Tableau Excel",Table2],["Traduction",Languages]] },
   { label:"PARAMÈTRES", items:[["Paramètres",Settings],["Avis et suggestions",MessageCircle],["Soutenir Noxyra",Sparkles]] }
 ] as const;
 const defaultSidebarOrder = navigation.flatMap(group => group.items.map(([label]) => label));
@@ -103,7 +103,7 @@ export default function Home() {
     try {
       const read=(key:string,fallback:any)=>JSON.parse(localStorage.getItem("nolyra-"+key)||"null") ?? fallback;
       setNotes(read("notes",[])); setTasks(read("tasks",starterTasks)); setEvents(read("events",[])); setMoney(read("money",[]).map((m:any)=>({...m,date:m.date||new Date().toISOString().slice(0,10),category:m.category||""}))); setMoneyCategories((read("money-categories",[]) as string[]).filter((cat:string)=>!["Logement","Alimentation","Transport","Loisirs","Santé","Études","Salaire","Achats","Abonnements","Vente","Cadeau","Noël","Autre"].includes(cat))); setMoneyCategoryColors(read("money-category-colors",{})); setMonthlyBudget(String(read("monthly-budget","0"))); setSavingsGoal(String(read("savings-goal","0"))); setShowMonthlyBudget(read("show-monthly-budget",true)); setShowSavingsGoal(read("show-savings-goal",true)); setHiddenTools(read("hidden-tools",[])); setSidebarOrder(read("sidebar-order",[])); setNotificationsEnabled(read("notifications-enabled",false)); setTheme(read("theme","dark")); setLanguage(read("language","fr")); setFeedbackList(read("feedback",[]));
-      setHomeWidgets(read("home-widgets",defaultHomeWidgets)); const savedShortcuts=read("home-shortcut-tools",defaultHomeShortcuts) as string[]; const shortcutMigrationKey="nolyra-home-shortcut-expansion-v2"; const shortcutsToAdd=localStorage.getItem(shortcutMigrationKey)==="done"?[]:["Retouche photo","Montage photo","Montage vidéo","Itinéraires","Explorer la planète","Circulation","Carte des vents","Santé & activité"]; setHomeShortcutTools(Array.from(new Set([...savedShortcuts,...shortcutsToAdd].map((tool:string)=>tool==="Tableur"?"Tableau Excel":tool==="Aménagement photo"?"Retouche photo":tool==="Navigation"?"Itinéraires":tool).filter((tool:string)=>tool!=="Paramètres"&&tool!=="Abonnements")))); localStorage.setItem(shortcutMigrationKey,"done"); setHomeTitle(read("home-title","Bienvenue dans mon espace")); setHomeSubtitle(read("home-subtitle","Mon tableau de bord personnel, organisé à ma façon.")); setHomeAccent(read("home-accent","#a99cff")); setHomeAlign(read("home-align","left")); setHomeDensity(read("home-density","comfortable")); setShowGreetingDate(read("home-show-date",true)); setCustomTitle(read("home-custom-title","Mon bloc personnel")); setCustomText(read("home-custom-text","Ajoutez ici vos objectifs, liens utiles, idées ou rappels."));
+      setHomeWidgets(read("home-widgets",defaultHomeWidgets)); const savedShortcuts=read("home-shortcut-tools",defaultHomeShortcuts) as string[]; const shortcutMigrationKey="nolyra-home-shortcut-expansion-v2"; const shortcutsToAdd=localStorage.getItem(shortcutMigrationKey)==="done"?[]:["Retouche photo","Montage photo","Montage vidéo","Itinéraires","Mini-jeux","Actualités · France"]; setHomeShortcutTools(Array.from(new Set([...savedShortcuts,...shortcutsToAdd].map((tool:string)=>tool==="Tableur"?"Tableau Excel":tool==="Aménagement photo"?"Retouche photo":tool==="Navigation"?"Itinéraires":tool).filter((tool:string)=>tool!=="Paramètres"&&tool!=="Abonnements"&&!["Explorer la planète","Circulation","Études","Programme TV","Reconnaissance musicale","Comparateur de prix"].includes(tool))))); localStorage.setItem(shortcutMigrationKey,"done"); setHomeTitle(read("home-title","Bienvenue dans mon espace")); setHomeSubtitle(read("home-subtitle","Mon tableau de bord personnel, organisé à ma façon.")); setHomeAccent(read("home-accent","#a99cff")); setHomeAlign(read("home-align","left")); setHomeDensity(read("home-density","comfortable")); setShowGreetingDate(read("home-show-date",true)); setCustomTitle(read("home-custom-title","Mon bloc personnel")); setCustomText(read("home-custom-text","Ajoutez ici vos objectifs, liens utiles, idées ou rappels."));
     } catch {}
   },[]);
   useEffect(()=>{localStorage.setItem("nolyra-notes",JSON.stringify(notes));},[notes]);
@@ -283,22 +283,17 @@ export default function Home() {
       {active==="Montage photo"&&<MediaStudio key="montage-photo" initialTab="montage" standalone/>}
       {active==="Montage vidéo"&&<MediaStudio key="montage-video" initialTab="video" standalone/>}
       {active==="Itinéraires"&&<NavigationTools kind="routes"/>}
-      {active==="Explorer la planète"&&<NavigationTools kind="earth"/>}
-      {active==="Circulation"&&<NavigationTools kind="traffic"/>}
-      {active==="Carte des vents"&&<NavigationTools kind="wind"/>}
+            {active==="Carte des vents"&&<NavigationTools kind="wind"/>}
       {active==="Boussole"&&<PracticalTools name="Boussole"/>}
       {active==="Dictaphone"&&<PracticalTools name="Dictaphone"/>}
-      {active==="Reconnaissance musicale"&&<PracticalTools name="Reconnaissance musicale"/>}
       {active==="Mesureur de décibels"&&<PracticalTools name="Mesureur de décibels"/>}
       {active==="Compteur de points"&&<PracticalTools name="Compteur de points"/>}
-      {active==="Comparateur de prix"&&<PriceComparisonModule/>}
       {active==="Actualités · France"&&<NewsModule section="France"/>}
       {active==="Actualités · Monde"&&<NewsModule section="Monde"/>}
-      {active==="Actualités · Sport & tech"&&<NewsModule section="Sport & technologie"/>}
+      {["Actualités · Sport","Actualités · Technologie","Actualités · Sciences","Actualités · Économie","Actualités · Politique","Actualités · Culture","Actualités · Environnement","Actualités · Santé","Actualités · Espace"].includes(active)&&<NewsModule section={active.replace("Actualités · ","") as "Sport"|"Technologie"|"Sciences"|"Économie"|"Politique"|"Culture"|"Environnement"|"Santé"|"Espace"}/>}
       {active==="Santé & activité"&&<HealthActivityModule/>}
-      {active==="Programme TV"&&<TVGuideModule/>}
       {active==="Mini-jeux"&&<MiniGamesModule/>}
-      {active!=="Accueil"&&!["Notes","Tâches & projets","Calendrier","Calculatrice","Finances","Abonnements","Recherche","Paramètres","Soutenir Noxyra","Avis et suggestions","Studio photo & vidéo","Retouche photo","Montage photo","Montage vidéo","Itinéraires","Explorer la planète","Circulation","Carte des vents","Boussole","Dictaphone","Reconnaissance musicale","Mesureur de décibels","Compteur de points","Comparateur de prix","Actualités · France","Actualités · Monde","Actualités · Sport & tech","Santé & activité","Programme TV","Mini-jeux"].includes(active)&&<ExtendedModule name={active}/>}
+      {active!=="Accueil"&&!["Notes","Tâches & projets","Calendrier","Calculatrice","Finances","Abonnements","Recherche","Paramètres","Soutenir Noxyra","Avis et suggestions","Studio photo & vidéo","Retouche photo","Montage photo","Montage vidéo","Itinéraires","Carte des vents","Boussole","Dictaphone","Mesureur de décibels","Compteur de points","Actualités · France","Actualités · Monde","Actualités · Sport","Actualités · Technologie","Actualités · Sciences","Actualités · Économie","Actualités · Politique","Actualités · Culture","Actualités · Environnement","Actualités · Santé","Actualités · Espace","Santé & activité","Mini-jeux"].includes(active)&&<ExtendedModule name={active}/>}
       </ToolCustomizer>}
       <footer style={{marginTop:38,paddingTop:18,borderTop:"1px solid var(--line)",display:"flex",justifyContent:"space-between",gap:10,color:"#646b7c",fontSize:10}}><span>© 2026 Noxyra · YOUR SPACE, IN FLOW</span><span style={{display:"flex",gap:14}}><span>Confidentialité</span><span>Centre d'aide</span><button className="small-link" onClick={()=>navTo("Soutenir Noxyra")} style={{fontSize:10}}>Faire un don</button><span>Version 0.1</span></span></footer>
     </main>
