@@ -208,10 +208,10 @@ export function NewsModule({section}:{section:"France"|"Monde"|"Sport"|"Technolo
     const load=async()=>{
       setLoading(true);setError("");
       try {
-        const response=await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(feed.url));
+        const response=await fetch("/api/news?section="+encodeURIComponent(section),{cache:"no-store"});
         if(!response.ok)throw new Error("Le service d’actualités ne répond pas.");
         const data=await response.json();
-        if(data.status!=="ok"||!Array.isArray(data.items))throw new Error("Le flux d’actualités est indisponible.");
+        if(!Array.isArray(data.items))throw new Error(data.error||"Le flux d’actualités est indisponible.");
         if(!cancelled)setItems(data.items.slice(0,20).map((item:NewsArticle)=>({...item,title:String(item.title||""),link:String(item.link||"")})));
       } catch(error) {
         if(!cancelled)setError(error instanceof Error?error.message:"Impossible de charger les actualités.");
@@ -229,7 +229,7 @@ export function NewsModule({section}:{section:"France"|"Monde"|"Sport"|"Technolo
       <div style={{display:"grid",gap:10,marginTop:12}}>
         {items.map((item,index)=><article className="news-article" key={item.link||index}>
           <a className="news-image-link" href={item.link} target="_blank" rel="noopener noreferrer" aria-label={"Lire : "+item.title}>
-            <img className="news-image" src={item.thumbnail||"https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=900&q=80"} alt="" loading="lazy" onError={event=>{event.currentTarget.style.visibility="hidden";}}/>
+            <img className="news-image" src={item.thumbnail||({France:"https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=900&q=80",Monde:"https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?w=900&q=80",Sport:"https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=900&q=80",Technologie:"https://images.unsplash.com/photo-1518770660439-4636190af475?w=900&q=80",Sciences:"https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=900&q=80",Économie:"https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=900&q=80",Politique:"https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?w=900&q=80",Culture:"https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=900&q=80",Environnement:"https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900&q=80",Santé:"https://images.unsplash.com/photo-1505751172876-fa1923c5c528?w=900&q=80",Espace:"https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=900&q=80"} as Record<string,string>)[section]||"https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=900&q=80"} alt="" loading="lazy" onError={event=>{event.currentTarget.style.visibility="hidden";}}/>
           </a>
           <div className="news-article-body">
             <span className="tag">{section}</span>
