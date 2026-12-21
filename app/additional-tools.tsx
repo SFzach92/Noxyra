@@ -407,7 +407,7 @@ export function HealthActivityModule() {
     reader.readAsText(file);
   };
   return <>
-    <div className="section-head"><div><h1 className="module-title" style={{marginBottom:4}}>Santé & activité</h1><p className="module-sub">Suivez vos activités et habitudes de bien-être, puis retrouvez recettes équilibrées et exercices.</p></div><HeartPulse size={28}/></div>
+    <div className="section-head"><div><h1 className="module-title" style={{marginBottom:4}}>Santé & activité</h1><p className="module-sub">Suivez vos activités, votre sommeil, votre hydratation et vos habitudes de bien-être.</p></div><HeartPulse size={28}/></div>
     <div className="notice" style={{maxWidth:900}}>Votre journal personnel pour suivre vos activités, votre sommeil, votre hydratation et vos habitudes.</div>
     {tab==="journal"&&<>
       <div className="grid stats"><div className="card"><div className="stat-top">Données aujourd’hui</div><div className="stat-value">{todayEntries.length}</div></div><div className="card"><div className="stat-top">Activités</div><div className="stat-value">{metric("Activité")}</div></div><div className="card"><div className="stat-top">Sommeil noté</div><div className="stat-value">{metric("Sommeil")}</div></div><div className="card"><div className="stat-top">Hydratation notée</div><div className="stat-value">{metric("Hydratation")}</div></div></div>
