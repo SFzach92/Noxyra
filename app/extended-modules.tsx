@@ -7,7 +7,7 @@ import ThreeStudio from "./three-studio";
 import MediaStudio from "./media-studio";
 import SpreadsheetModule from "./spreadsheet-module";
 import AutomationModule from "./automation-module";
-import { BookOpen, Copy, Download, FileUp, Mic, MicOff, Play, Plus, Save, ShieldCheck, Sparkles, Timer, WandSparkles } from "lucide-react";
+import { BookOpen, Copy, Download, FileUp, Mic, MicOff, Play, Plus, Save, ShieldCheck, Sparkles, Timer, Trash2, WandSparkles } from "lucide-react";
 
 type Card = { id:number; front:string; back:string };
 type Message = { id:number; text:string; date:string };
