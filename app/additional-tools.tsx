@@ -103,6 +103,8 @@ function DecibelMeter() {
   const [measuring,setMeasuring]=useState(false);
   const [level,setLevel]=useState<number|null>(null);
   const [unit,setUnit]=useState<"dbfs"|"percent"|"index">("dbfs");
+  const [frequency,setFrequency]=useState<number|null>(null);
+  const [history,setHistory]=useState<number[]>([]);
   const [error,setError]=useState("");
   const streamRef=useRef<MediaStream|null>(null);
   const contextRef=useRef<AudioContext|null>(null);
@@ -121,13 +123,13 @@ function DecibelMeter() {
       const stream=await navigator.mediaDevices.getUserMedia({audio:true});
       const context=new AudioContext();const source=context.createMediaStreamSource(stream);const analyser=context.createAnalyser();
       analyser.fftSize=2048;source.connect(analyser);
-      const samples=new Float32Array(analyser.fftSize);
+      const samples=new Float32Array(analyser.fftSize);const spectrum=new Float32Array(analyser.frequencyBinCount);
       streamRef.current=stream;contextRef.current=context;setMeasuring(true);
       timerRef.current=window.setInterval(()=>{
         analyser.getFloatTimeDomainData(samples);
         let sum=0;for(let i=0;i<samples.length;i++)sum+=samples[i]*samples[i];
         const rms=Math.sqrt(sum/samples.length);
-        setLevel(20*Math.log10(Math.max(rms,0.000001)));
+        const db=20*Math.log10(Math.max(rms,0.000001));setLevel(db);setHistory(old=>[...old.slice(-89),db]);analyser.getFloatFrequencyData(spectrum);let peak=0;for(let i=1;i<spectrum.length;i++)if(spectrum[i]>spectrum[peak])peak=i;setFrequency(Math.round(peak*context.sampleRate/analyser.fftSize));
       },150);
     } catch {setError("Impossible d’accéder au microphone. Vérifiez l’autorisation du navigateur.");}
   };
@@ -135,12 +137,12 @@ function DecibelMeter() {
     <h1 className="module-title">Mesureur de son</h1><p className="module-sub">Suivez le niveau sonore capté par le microphone.</p>
     <div className="card" style={{maxWidth:700,textAlign:"center"}}>
       <div className="eyebrow">MESURE DU NIVEAU SONORE</div>
-      <label className="editor-label" style={{maxWidth:300,margin:"12px auto 0",textAlign:"left"}}>Unité de mesure<select className="field" value={unit} onChange={event=>setUnit(event.target.value as "dbfs"|"percent"|"index")}><option value="dbfs">Décibels numériques (dBFS)</option><option value="percent">Amplitude du signal (%)</option><option value="index">Indice sonore (0 à 100)</option></select></label>
+      <label className="editor-label" style={{maxWidth:300,margin:"12px auto 0",textAlign:"left"}}>Unité de mesure<select className="field" value={unit} onChange={event=>setUnit(event.target.value as "dbfs"|"percent"|"index")}><option value="dbfs">Décibels numériques (dBFS)</option><option value="percent">Amplitude du signal (%)</option><option value="index">Indice relatif (0 à 100)</option></select></label>
       <div className="stat-value" style={{fontSize:42,margin:"15px 0"}}>{level===null?"—":unit==="dbfs"?level.toFixed(1)+" dBFS":unit==="percent"?(Math.pow(10,level/20)*100).toFixed(1)+" %":Math.max(0,Math.min(100,(level+60)/60*100)).toFixed(0)+" / 100"}</div>
-      <div className="progress" style={{height:12}}><span style={{width:level===null?"0%":Math.max(0,Math.min(100,(level+60)/60*100))+"%"}}/></div>
+      <div className="progress" style={{height:12}}><span style={{width:level===null?"0%":Math.max(0,Math.min(100,(level+60)/60*100))+"%"}}/></div><div className="grid stats" style={{gridTemplateColumns:"repeat(2,minmax(0,1fr))",marginTop:16}}><div className="item-card"><div className="stat-top">Fréquence dominante</div><div className="stat-value" style={{fontSize:24}}>{frequency===null?"—":frequency.toLocaleString("fr-FR")+" Hz"}</div></div><div className="item-card"><div className="stat-top">Repère indicatif</div><div style={{fontSize:13,marginTop:10}}>{level===null?"En attente":level>-18?"Signal fort · bruit soutenu":level>-35?"Signal moyen · conversation possible":"Signal faible · ambiance calme"}</div></div></div><div className="item-card" style={{marginTop:14,textAlign:"left"}}><div className="section-head"><strong>Courbe du niveau capté</strong><button className="tiny-btn" onClick={()=>setHistory([])}><RotateCcw size={12}/> Réinitialiser</button></div><svg viewBox="0 0 600 130" role="img" aria-label="Courbe récente du niveau sonore" style={{width:"100%",height:130,background:"#0b0d13",borderRadius:9}}><polyline fill="none" stroke="#9b8cff" strokeWidth="2.5" points={history.map((v,i)=>`${i*(600/Math.max(1,history.length-1))},${120-Math.max(0,Math.min(100,(v+60)/60*100))}`).join(" ")}/></svg><p className="muted" style={{fontSize:10}}>90 dernières mesures · Réinitialisable à tout moment.</p></div>
       <button className="primary" style={{marginTop:16}} onClick={measuring?stop:start}><Mic size={15}/>{measuring?"Arrêter la mesure":"Démarrer la mesure"}</button>
       {error&&<p role="alert" style={{color:"#ef7777",fontSize:12}}>{error}</p>}
-      <p className="muted" style={{fontSize:11,lineHeight:1.7,marginTop:14}}>Le dBFS mesure le niveau numérique du microphone. Les modes pourcentage et indice sont des conversions relatives du signal, pas des décibels acoustiques dB SPL calibrés. La précision dépend du microphone ; cet outil ne remplace pas un sonomètre certifié.</p>
+      <p className="muted" style={{fontSize:11,lineHeight:1.7,marginTop:14}}>Le décibel (dB) mesure un niveau sonore, tandis que le hertz (Hz) mesure la fréquence, c’est-à-dire la hauteur du son : les deux informations sont affichées séparément. Le niveau présenté ici est numérique (dBFS), pas un dB SPL acoustique calibré. Les repères calme / conversation / bruit soutenu sont indicatifs et ne remplacent pas un sonomètre certifié.</p>
     </div>
   </>;
 }
@@ -267,21 +269,14 @@ export function PriceComparisonModule() {
 }
 
 export function TVGuideModule() {
-  const [channel,setChannel]=useState("Toutes les chaînes");
-  const channels=["Toutes les chaînes","TF1","France 2","France 3","France 5","M6","Arte","C8","W9","TMC","TFX","NRJ12","BFMTV","CNews","LCP","Gulli","Canal+"];
-  const query=channel==="Toutes les chaînes"?"programme TV ce soir": "programme TV "+channel;
-  const teleloisirs="https://www.programme-tv.net/recherche/?q="+encodeURIComponent(query);
-  return <>
-    <h1 className="module-title">Programme TV</h1><p className="module-sub">Retrouvez les programmes et les horaires des chaînes françaises.</p>
-    <div className="card" style={{maxWidth:850}}>
-      <label className="editor-label">Chaîne</label><select className="field" value={channel} onChange={event=>setChannel(event.target.value)}>{channels.map(item=><option key={item}>{item}</option>)}</select>
-      <div className="grid quick-grid" style={{marginTop:14}}>
-        <a className="quick-card" href={teleloisirs} target="_blank" rel="noopener noreferrer"><Tv size={21}/><strong>Télé-Loisirs</strong><span className="muted" style={{fontSize:11}}>Programmes et horaires par chaîne</span><span className="tag">Rechercher</span></a>
-        <a className="quick-card" href="https://www.programme-tv.net/" target="_blank" rel="noopener noreferrer"><Tv size={21}/><strong>Programme TV</strong><span className="muted" style={{fontSize:11}}>Guide TV complet</span><span className="tag">Ouvrir</span></a>
-      </div>
-      <p className="muted" style={{fontSize:11,lineHeight:1.7,marginTop:14}}>Les horaires sont consultés auprès des guides externes. Un vrai guide TV entièrement intégré nécessite un fournisseur EPG autorisant l’utilisation et la redistribution de ses données ; Noxyra n’affiche pas de faux horaires.</p>
-    </div>
-  </>;
+ type Programme={id:number;channel:string;title:string;time:string;date:string;description:string};
+ const [programmes,setProgrammes]=useState<Programme[]>([]);const [channel,setChannel]=useState("TF1");const [title,setTitle]=useState("");const [time,setTime]=useState("20:50");const [date,setDate]=useState(new Date().toISOString().slice(0,10));const [description,setDescription]=useState("");
+ useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem("noxyra-tv-programmes")||"[]");if(Array.isArray(saved))setProgrammes(saved);}catch{}},[]);
+ useEffect(()=>{localStorage.setItem("noxyra-tv-programmes",JSON.stringify(programmes));},[programmes]);
+ const channels=["TF1","France 2","France 3","France 5","M6","Arte","W9","TMC","Gulli","CStar","BFMTV","LCP","Canal+"];
+ const add=()=>{if(!title.trim())return;setProgrammes(old=>[...old,{id:Date.now(),channel,title:title.trim(),time,date,description:description.trim()}].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)));setTitle("");setDescription("");};
+ const visible=programmes.filter(p=>p.channel===channel&&p.date===date);
+ return <><h1 className="module-title">Programme TV</h1><p className="module-sub">Organisez votre grille TV directement dans Noxyra, sans ouvrir de site externe.</p><div className="card" style={{maxWidth:900}}><div className="grid dashboard-grid"><label className="editor-label">Chaîne<select className="field" value={channel} onChange={e=>setChannel(e.target.value)}>{channels.map(ch=><option key={ch}>{ch}</option>)}</select></label><label className="editor-label">Date<input className="field" type="date" value={date} onChange={e=>setDate(e.target.value)}/></label></div><div className="form-row"><input className="field" placeholder="Nom du programme" value={title} onChange={e=>setTitle(e.target.value)}/><input className="field" type="time" value={time} onChange={e=>setTime(e.target.value)}/></div><textarea className="field" rows={2} placeholder="Description (facultatif)" value={description} onChange={e=>setDescription(e.target.value)}/><button className="primary" style={{marginTop:10}} onClick={add} disabled={!title.trim()}><Plus size={14}/> Ajouter à ma grille</button><div style={{marginTop:20}}><div className="section-head"><h2 style={{fontSize:15}}>Programmes enregistrés</h2><span className="tag">{visible.length}</span></div>{visible.map(p=><div className="item-card" key={p.id}><div className="section-head"><strong>{p.time} · {p.title}</strong><button className="tiny-btn" onClick={()=>setProgrammes(old=>old.filter(x=>x.id!==p.id))}><Trash2 size={12}/> Supprimer</button></div>{p.description&&<p>{p.description}</p>}</div>)}{!visible.length&&<div className="empty">Aucun programme ajouté pour cette chaîne et cette date.</div>}</div><p className="muted" style={{fontSize:10,marginTop:14}}>Grille personnelle enregistrée sur cet appareil. Pour afficher les programmes réels automatiquement, Noxyra devra connecter un fournisseur EPG autorisé ; aucun horaire fictif n’est affiché.</p></div></>;
 }
 
 export function MiniGamesModule() {
