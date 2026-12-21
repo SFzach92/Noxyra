@@ -422,17 +422,6 @@ export function HealthActivityModule() {
         {entries.length?entries.map(item=><div className="list-row" key={item.id}><div style={{flex:1}}><strong style={{fontSize:12}}>{item.category} · {item.value}</strong><div className="muted" style={{fontSize:10}}>{new Date(item.date+"T12:00:00").toLocaleDateString("fr-FR")}{item.detail?" · "+item.detail:""}</div></div><button className="tiny-btn" aria-label="Supprimer cette donnée" onClick={()=>setEntries(old=>old.filter(x=>x.id!==item.id))}><Trash2 size={13}/></button></div>):<div className="empty">Ajoutez vos premières données pour commencer votre journal.</div>}
       </div>
     </>}
-    {tab==="recettes"&&<div className="grid dashboard-grid">{recipes.map((recipe,index)=><article className="card" key={recipe.name}><div className="eyebrow">RECETTE {index+1} · {recipe.time}</div><h2 style={{fontSize:16}}>{recipe.name}</h2><p className="muted" style={{fontSize:12}}><strong>Ingrédients :</strong> {recipe.items}</p><p style={{fontSize:12,lineHeight:1.7}}><strong>Préparation :</strong> {recipe.how}</p><span className="tag green">Repas varié</span></article>)}</div>}
-    {tab==="exercices"&&<div className="grid dashboard-grid">{exercises.map((exercise,index)=><article className="card" key={exercise.name}>
-      <div className="section-head"><span className="tag">{exercise.level}</span><span className="muted" style={{fontSize:10}}>FICHE {index+1}</span></div><h2 style={{fontSize:16}}>{exercise.name}</h2>
-      <div className="item-card" style={{display:"flex",alignItems:"center",gap:14}}>
-        <svg viewBox="0 0 90 140" width="72" height="112" role="img" aria-label={"Illustration simplifiée des muscles sollicités : "+exercise.muscles.join(", ")}>
-          <circle cx="45" cy="15" r="10" fill="#aeb4c6"/><path d="M31 31 Q45 24 59 31 L64 75 Q45 82 26 75 Z" fill="#596176"/><path d="M31 34 L17 72 L24 76 L37 48 M59 34 L73 72 L66 76 L53 48" fill="none" stroke="#9299ad" strokeWidth="8" strokeLinecap="round"/><path d="M34 75 L30 120 M56 75 L60 120" stroke="#9299ad" strokeWidth="10" strokeLinecap="round"/><path d="M33 42 L57 42" stroke="#ef9a65" strokeWidth="8" strokeLinecap="round"/><path d="M35 64 L55 64" stroke="#ef9a65" strokeWidth="7" strokeLinecap="round"/><path d="M30 90 L36 108 M60 90 L54 108" stroke="#ef9a65" strokeWidth="7" strokeLinecap="round"/>
-        </svg>
-        <div style={{flex:1}}><strong style={{fontSize:12}}>Muscles travaillés</strong><div style={{display:"flex",gap:5,flexWrap:"wrap",marginTop:8}}>{exercise.muscles.map(muscle=><span className="tag green" key={muscle}>{muscle}</span>)}</div></div>
-      </div>
-      <p className="muted" style={{fontSize:12,lineHeight:1.65}}>{exercise.how}</p>
-    </article>)}</div>}
     <div className="item-card" style={{marginTop:14,maxWidth:900}}><strong style={{fontSize:12}}>Bien-être avant tout</strong><p className="muted" style={{fontSize:11,lineHeight:1.7,marginBottom:0}}>Ces outils servent au suivi personnel et à l’information générale, pas au diagnostic. Privilégiez des repas réguliers et variés, de l’eau, du sommeil et une activité qui vous plaît. Noxyra ne propose pas de régime restrictif ni d’objectif de perte de poids automatique ; toute question de poids ou de santé mérite un échange avec un professionnel de santé.</p></div>
   </>;
 }
