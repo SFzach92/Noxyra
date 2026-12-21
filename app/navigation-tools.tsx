@@ -1,130 +1,17 @@
 "use client";
-
-import { useMemo, useState } from "react";
-import { Bike, Bus, Car, ExternalLink, Footprints, Globe2, MapPin, Route, Wind } from "lucide-react";
-
-type NavigationKind = "routes" | "earth" | "traffic" | "wind";
-type TravelMode = "driving" | "bicycling" | "walking" | "transit";
-
-export default function NavigationTools({ kind }: { kind: NavigationKind }) {
-  const [origin, setOrigin] = useState("");
-  const [destination, setDestination] = useState("");
-  const [travelMode, setTravelMode] = useState<TravelMode>("driving");
-  const [windCity, setWindCity] = useState("");
-  const [windLoading, setWindLoading] = useState(false);
-  const [wind, setWind] = useState<{ city: string; speed: number; direction: number; gust: number; lat: number; lon: number } | null>(null);
-  const [message, setMessage] = useState("");
-
-  const googleDirections = useMemo(() => {
-    if (!destination.trim()) return "";
-    const params = new URLSearchParams({ api: "1", destination: destination.trim(), travelmode: travelMode });
-    if (origin.trim()) params.set("origin", origin.trim());
-    return "https://www.google.com/maps/dir/?" + params.toString();
-  }, [origin, destination, travelMode]);
-
-  const mappyDirections = useMemo(() => {
-    if (!destination.trim()) return "";
-    const route = origin.trim()
-      ? "#/recherche/" + encodeURIComponent(origin.trim()) + "/" + encodeURIComponent(destination.trim()) + "/"
-      : "#/vers/" + encodeURIComponent(destination.trim()) + "/";
-    return "https://fr.mappy.com/itineraire" + route;
-  }, [origin, destination]);
-
-  const openWindy = wind
-    ? "https://www.windy.com/?" + wind.lat.toFixed(4) + "," + wind.lon.toFixed(4) + ",6"
-    : "https://www.windy.com/";
-
-  const loadWind = async () => {
-    const city = windCity.trim();
-    if (!city) return;
-    setWindLoading(true);
-    setMessage("");
-    try {
-      const geocode = await fetch("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(city) + "&count=1&language=fr&format=json");
-      if (!geocode.ok) throw new Error("Recherche de ville impossible.");
-      const geoData = await geocode.json();
-      const place = geoData.results?.[0];
-      if (!place) throw new Error("Ville introuvable.");
-      const forecast = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + place.latitude + "&longitude=" + place.longitude + "&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kmh&timezone=auto");
-      if (!forecast.ok) throw new Error("Données de vent indisponibles.");
-      const data = await forecast.json();
-      setWind({
-        city: place.name + (place.country ? ", " + place.country : ""),
-        speed: Number(data.current.wind_speed_10m),
-        direction: Number(data.current.wind_direction_10m),
-        gust: Number(data.current.wind_gusts_10m),
-        lat: Number(place.latitude),
-        lon: Number(place.longitude)
-      });
-    } catch (error) {
-      setWind(null);
-      setMessage(error instanceof Error ? error.message : "Impossible de charger le vent.");
-    } finally {
-      setWindLoading(false);
-    }
-  };
-
-  if (kind === "routes") return <>
-    <div className="section-head"><div><h1 className="module-title" style={{marginBottom:4}}>Itinéraires & distances</h1><p className="module-sub">Préparez vos déplacements à pied, à vélo, en voiture ou en transports.</p></div><Route size={28}/></div>
-    <div className="card" style={{maxWidth:850}}>
-      <label className="editor-label">Départ</label>
-      <input className="field" value={origin} onChange={event=>setOrigin(event.target.value)} placeholder="Adresse ou ville de départ (facultatif)"/>
-      <label className="editor-label" style={{marginTop:12}}>Arrivée</label>
-      <input className="field" value={destination} onChange={event=>setDestination(event.target.value)} placeholder="Où souhaitez-vous aller ?"/>
-      <label className="editor-label" style={{marginTop:14}}>Mode de déplacement pour Google Maps</label>
-      <div className="grid quick-grid" style={{marginTop:8}}>
-        {([["driving","Voiture",Car],["bicycling","Vélo",Bike],["walking","À pied",Footprints],["transit","Transports",Bus]] as const).map(([value,label,Icon])=>
-          <button type="button" key={value} className={travelMode===value?"primary":"soft-btn"} onClick={()=>setTravelMode(value)} style={{justifyContent:"center"}}><Icon size={16}/> {label}</button>
-        )}
-      </div>
-      <div className="form-row" style={{marginTop:18,flexWrap:"wrap"}}>
-        <a className="primary" href={mappyDirections||undefined} target="_blank" rel="noopener noreferrer" onClick={event=>{if(!mappyDirections)event.preventDefault();}} style={{opacity:mappyDirections?1:.5,pointerEvents:mappyDirections?"auto":"none"}}><MapPin size={15}/> Calculer sur Mappy</a>
-        <a className="soft-btn" href={googleDirections||undefined} target="_blank" rel="noopener noreferrer" onClick={event=>{if(!googleDirections)event.preventDefault();}} style={{opacity:googleDirections?1:.5,pointerEvents:googleDirections?"auto":"none"}}><ExternalLink size={14}/> Google Maps</a>
-      </div>
-      <p className="muted" style={{fontSize:11,lineHeight:1.7,marginTop:14}}>Mappy propose les itinéraires et distances pour plusieurs moyens de transport. Les estimations et le guidage sont calculés par Mappy ou Google Maps ; Noxyra ne recalcule pas ces distances lui-même.</p>
-    </div>
-  </>;
-
-  if (kind === "earth") return <>
-    <div className="section-head"><div><h1 className="module-title" style={{marginBottom:4}}>Explorer la planète</h1><p className="module-sub">Explorez le globe, les villes, les reliefs et les vues satellite.</p></div><Globe2 size={28}/></div>
-    <div className="card" style={{maxWidth:850}}>
-      <div className="grid quick-grid">
-        <a className="quick-card" href="https://earth.google.com/web/" target="_blank" rel="noopener noreferrer"><Globe2 size={22}/><strong>Google Earth</strong><span className="muted" style={{fontSize:11}}>Globe 3D, reliefs et exploration</span><span className="tag">Ouvrir</span></a>
-        <a className="quick-card" href="https://www.google.com/maps?layer=c" target="_blank" rel="noopener noreferrer"><MapPin size={22}/><strong>Google Maps Satellite</strong><span className="muted" style={{fontSize:11}}>Images satellite et lieux</span><span className="tag">Ouvrir</span></a>
-        <a className="quick-card" href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer"><Route size={22}/><strong>OpenStreetMap</strong><span className="muted" style={{fontSize:11}}>Carte collaborative mondiale</span><span className="tag">Ouvrir</span></a>
-      </div>
-      <p className="muted" style={{fontSize:11,marginTop:14}}>Ces vues sont fournies par les services cartographiques correspondants et s’ouvrent dans un nouvel onglet.</p>
-    </div>
-  </>;
-
-  if (kind === "traffic") return <>
-    <div className="section-head"><div><h1 className="module-title" style={{marginBottom:4}}>Trafic & embouteillages</h1><p className="module-sub">Consultez les ralentissements, accidents, travaux et conditions de circulation.</p></div><Route size={28}/></div>
-    <div className="card" style={{maxWidth:850}}>
-      <div className="grid quick-grid">
-        <a className="quick-card" href="https://www.bison-fute.gouv.fr/" target="_blank" rel="noopener noreferrer"><Route size={22}/><strong>Bison Futé</strong><span className="muted" style={{fontSize:11}}>Prévisions et informations routières françaises</span><span className="tag">Ouvrir</span></a>
-        <a className="quick-card" href="https://www.google.com/maps/@?api=1&map_action=map&layer=traffic" target="_blank" rel="noopener noreferrer"><MapPin size={22}/><strong>Google Maps Trafic</strong><span className="muted" style={{fontSize:11}}>Carte des ralentissements</span><span className="tag">Ouvrir</span></a>
-        <a className="quick-card" href="https://www.waze.com/live-map/" target="_blank" rel="noopener noreferrer"><ExternalLink size={22}/><strong>Waze Live Map</strong><span className="muted" style={{fontSize:11}}>Incidents et circulation en direct</span><span className="tag">Ouvrir</span></a>
-      </div>
-      <p className="muted" style={{fontSize:11,marginTop:14}}>Les données de trafic en temps réel proviennent de ces services. Noxyra n’invente pas de ralentissements et ne suit pas votre position automatiquement.</p>
-    </div>
-  </>;
-
-  return <>
-    <div className="section-head"><div><h1 className="module-title" style={{marginBottom:4}}>Carte des vents</h1><p className="module-sub">Consultez la vitesse et la direction du vent, puis ouvrez une carte animée.</p></div><Wind size={28}/></div>
-    <div className="card" style={{maxWidth:850}}>
-      <div className="form-row"><input className="field" value={windCity} onChange={event=>setWindCity(event.target.value)} onKeyDown={event=>event.key==="Enter"&&loadWind()} placeholder="Ville à consulter…"/><button className="primary" onClick={loadWind} disabled={windLoading||!windCity.trim()}>{windLoading?"Chargement…":"Voir le vent"}</button></div>
-      {wind&&<div className="item-card" style={{marginTop:14}}>
-        <div className="eyebrow">CONDITIONS DU VENT · {wind.city}</div>
-        <div className="grid stats" style={{marginTop:12,gridTemplateColumns:"repeat(auto-fit,minmax(130px,1fr))"}}>
-          <div><div className="stat-top">Vitesse</div><div className="stat-value">{wind.speed.toFixed(0)} km/h</div></div>
-          <div><div className="stat-top">Rafales</div><div className="stat-value">{wind.gust.toFixed(0)} km/h</div></div>
-          <div><div className="stat-top">Direction</div><div className="stat-value">{wind.direction.toFixed(0)}°</div></div>
-        </div>
-        <a className="primary" href={openWindy} target="_blank" rel="noopener noreferrer" style={{marginTop:14}}><Wind size={15}/> Ouvrir la carte des vents Windy</a>
-      </div>}
-      {message&&<p className="muted" role="status" style={{fontSize:12,marginTop:10}}>{message}</p>}
-      {!wind&&<a className="soft-btn" href="https://www.windy.com/" target="_blank" rel="noopener noreferrer" style={{marginTop:12}}><Wind size={15}/> Ouvrir Windy</a>}
-      <p className="muted" style={{fontSize:11,lineHeight:1.7,marginTop:14}}>Les relevés affichés viennent d’Open-Meteo. La carte interactive est consultée sur Windy ; elle n’est pas copiée dans Noxyra afin de respecter les conditions d’intégration de Windy.</p>
-    </div>
-  </>;
+import {useState} from "react";
+import {Bike,Car,Footprints,MapPin,Route,Wind} from "lucide-react";
+type NavigationKind="routes"|"earth"|"traffic"|"wind"|"map";
+type Mode="driving"|"cycling"|"walking";
+type Place={lat:number;lon:number;label:string};
+export default function NavigationTools({kind}:{kind:NavigationKind}){
+ const [origin,setOrigin]=useState("");const [destination,setDestination]=useState("");const [mode,setMode]=useState<Mode>("driving");const [route,setRoute]=useState<{distance:number;duration:number;coords:number[][]}|null>(null);const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");const [mapQuery,setMapQuery]=useState("Toulouse");const [mapUrl,setMapUrl]=useState("https://www.openstreetmap.org/export/embed.html?bbox=1.35%2C43.55%2C1.5%2C43.65&layer=mapnik");const [windCity,setWindCity]=useState("");const [wind,setWind]=useState<any>(null);
+ const geocode=async(q:string):Promise<Place>=>{const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(q));if(!r.ok)throw new Error("Recherche de lieu impossible.");const d=await r.json();if(!d[0])throw new Error("Lieu introuvable : précisez l’adresse ou la ville.");return {lat:Number(d[0].lat),lon:Number(d[0].lon),label:String(d[0].display_name)};};
+ const calculate=async()=>{if(!origin.trim()||!destination.trim()){setMessage("Renseignez le départ et l’arrivée.");return;}setBusy(true);setMessage("");setRoute(null);try{const [a,b]=await Promise.all([geocode(origin),geocode(destination)]);const profile=mode==="cycling"?"cycling":mode==="walking"?"foot":"driving";const r=await fetch("https://router.project-osrm.org/route/v1/"+profile+"/"+a.lon+","+a.lat+";"+b.lon+","+b.lat+"?overview=full&geometries=geojson");if(!r.ok)throw new Error("Calcul d’itinéraire indisponible.");const d=await r.json();const best=d.routes?.[0];if(!best)throw new Error("Aucun itinéraire trouvé.");setRoute({distance:best.distance,duration:best.duration,coords:best.geometry.coordinates});setMessage("Trajet calculé dans Noxyra à partir des données OpenStreetMap.");}catch(e){setMessage(e instanceof Error?e.message:"Calcul impossible.");}finally{setBusy(false);}};
+ const searchMap=async()=>{if(!mapQuery.trim())return;setBusy(true);try{const p=await geocode(mapQuery);const delta=.06;setMapUrl("https://www.openstreetmap.org/export/embed.html?bbox="+[p.lon-delta,p.lat-delta,p.lon+delta,p.lat+delta].join("%2C")+"&layer=mapnik&marker="+p.lat+"%2C"+p.lon);setMessage("Carte centrée sur "+p.label);}catch(e){setMessage(e instanceof Error?e.message:"Lieu introuvable.");}finally{setBusy(false);}};
+ const loadWind=async()=>{if(!windCity.trim())return;setBusy(true);try{const g=await fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(windCity)+"&count=1&language=fr&format=json");const p=(await g.json()).results?.[0];if(!p)throw new Error("Ville introuvable.");const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+p.latitude+"&longitude="+p.longitude+"&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kmh&timezone=auto");const d=await r.json();setWind({city:p.name,speed:d.current.wind_speed_10m,gust:d.current.wind_gusts_10m,direction:d.current.wind_direction_10m});}catch(e){setMessage(e instanceof Error?e.message:"Données indisponibles.");}finally{setBusy(false);}};
+ if(kind==="routes")return <><div className="section-head"><div><h1 className="module-title">Itinéraires & distances</h1><p className="module-sub">Calculez votre trajet directement dans Noxyra, sans Mappy ni Google Maps.</p></div><Route size={28}/></div><div className="card" style={{maxWidth:900}}><label className="editor-label">Départ</label><input className="field" value={origin} onChange={e=>setOrigin(e.target.value)} placeholder="Ville ou adresse de départ"/><label className="editor-label" style={{marginTop:12}}>Arrivée</label><input className="field" value={destination} onChange={e=>setDestination(e.target.value)} placeholder="Ville ou adresse d’arrivée"/><label className="editor-label" style={{marginTop:12}}>Mode de déplacement</label><div className="grid quick-grid">{([["driving","Voiture",Car],["cycling","Vélo",Bike],["walking","À pied",Footprints]] as const).map(([v,l,I])=><button key={v} className={mode===v?"primary":"soft-btn"} onClick={()=>setMode(v)}><I size={15}/>{l}</button>)}</div><button className="primary" style={{marginTop:14}} disabled={busy} onClick={calculate}>{busy?"Calcul…":"Calculer mon itinéraire"}</button>{message&&<p className="muted" role="status" style={{fontSize:12,marginTop:10}}>{message}</p>}{route&&<div className="item-card" style={{marginTop:14}}><div className="grid stats" style={{gridTemplateColumns:"repeat(2,minmax(0,1fr))"}}><div><div className="stat-top">Distance</div><div className="stat-value">{(route.distance/1000).toFixed(1)} km</div></div><div><div className="stat-top">Durée estimée</div><div className="stat-value">{Math.round(route.duration/60)} min</div></div></div><a className="soft-btn" href={"https://www.openstreetmap.org/directions?engine=fossgis_osrm_"+(mode==="cycling"?"bike":mode==="walking"?"foot":"car")+"&route="+route.coords[0][1]+"%2C"+route.coords[0][0]+"%3B"+route.coords.at(-1)![1]+"%2C"+route.coords.at(-1)![0]} target="_blank" rel="noreferrer">Afficher le tracé</a><p className="muted" style={{fontSize:10,marginTop:8}}>Durée et distance estimées par OSRM. La disponibilité dépend des données cartographiques.</p></div>}</div></>;
+ if(kind==="map")return <><h1 className="module-title">Carte</h1><p className="module-sub">Recherchez un lieu et affichez-le sur une carte intégrée à Noxyra.</p><div className="card" style={{maxWidth:1100}}><div className="form-row"><input className="field" value={mapQuery} onChange={e=>setMapQuery(e.target.value)} placeholder="Ville, adresse ou lieu"/><button className="primary" onClick={searchMap} disabled={busy}>Rechercher</button></div>{message&&<p className="muted" style={{fontSize:11}}>{message}</p>}<iframe title="Carte OpenStreetMap" src={mapUrl} style={{width:"100%",height:520,border:0,borderRadius:12}} loading="lazy"/><p className="muted" style={{fontSize:10}}>Carte fournie par OpenStreetMap. Les résultats sont recherchés depuis Noxyra.</p></div></>;
+ if(kind==="wind")return <><h1 className="module-title">Carte des vents</h1><p className="module-sub">Consultez la vitesse, les rafales et la direction du vent.</p><div className="card" style={{maxWidth:850}}><div className="form-row"><input className="field" value={windCity} onChange={e=>setWindCity(e.target.value)} placeholder="Ville"/><button className="primary" onClick={loadWind} disabled={busy}>Voir le vent</button></div>{wind&&<div className="item-card"><strong>{wind.city}</strong><div className="grid stats"><div><div className="stat-top">Vitesse</div><div className="stat-value">{Number(wind.speed).toFixed(0)} km/h</div></div><div><div className="stat-top">Rafales</div><div className="stat-value">{Number(wind.gust).toFixed(0)} km/h</div></div><div><div className="stat-top">Direction</div><div className="stat-value">{Number(wind.direction).toFixed(0)}°</div></div></div></div>}{message&&<p className="muted">{message}</p>}</div></>;
+ return <div className="card"><h2>Outil indisponible</h2></div>;
 }
