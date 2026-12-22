@@ -278,7 +278,7 @@ export function MiniGamesModule() {
   const guessLimit=guessDifficulty==="facile"?10:guessDifficulty==="moyen"?50:100;
   const mathLimit=mathDifficulty==="facile"?10:mathDifficulty==="moyen"?50:100;
   const [tic,setTic]=useState<(string|null)[]>(Array(9).fill(null));const [ticTurn,setTicTurn]=useState("X");const [ticResult,setTicResult]=useState("");const [ticDifficulty,setTicDifficulty]=useState<"facile"|"moyen"|"difficile">("moyen");
-  const [board,setBoard]=useState<number[]>([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2]);const [score,setScore]=useState(0);const [best,setBest]=useState(0);const [won2048,setWon2048]=useState(false);const [keepPlaying,setKeepPlaying]=useState(false);const [touchStart,setTouchStart]=useState<{x:number;y:number}|null>(null);
+  const [board,setBoard]=useState<number[]>([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2]);const [score,setScore]=useState(0);const [best,setBest]=useState(0);const [won2048,setWon2048]=useState(false);const [keepPlaying,setKeepPlaying]=useState(false);const [touchStart,setTouchStart]=useState<{x:number;y:number}|null>(null);
   const shuffle=()=>{setCards([...values].sort(()=>Math.random()-.5));setOpen([]);setMatched([]);setMoves(0);};
   const flip=(index:number)=>{if(open.length>=2||open.includes(index)||matched.includes(index))return;const next=[...open,index];setOpen(next);if(next.length===2){setMoves(old=>old+1);if(cards[next[0]]===cards[next[1]]){setMatched(old=>[...old,...next]);setOpen([]);}else window.setTimeout(()=>setOpen([]),750);}};
   useEffect(()=>()=>{if(reactionTimer.current!==null)window.clearTimeout(reactionTimer.current);},[]);
