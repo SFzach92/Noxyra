@@ -99,11 +99,12 @@ export default function Home() {
   const [hiddenTools,setHiddenTools] = useState<string[]>([]);
   const [sidebarOrder,setSidebarOrder] = useState<string[]>([]);
   const [toolToCustomize,setToolToCustomize] = useState("Notes");
+  const [textScale,setTextScale] = useState(100);
 
   useEffect(()=>{
     try {
       const read=(key:string,fallback:any)=>JSON.parse(localStorage.getItem("nolyra-"+key)||"null") ?? fallback;
-      setNotes(read("notes",[])); setTasks(read("tasks",starterTasks)); setEvents(read("events",[])); setMoney(read("money",[]).map((m:any)=>({...m,date:m.date||new Date().toISOString().slice(0,10),category:m.category||""}))); setMoneyCategories((read("money-categories",[]) as string[]).filter((cat:string)=>!["Logement","Alimentation","Transport","Loisirs","Santé","Études","Salaire","Achats","Abonnements","Vente","Cadeau","Noël","Autre"].includes(cat))); setMoneyCategoryColors(read("money-category-colors",{})); setMonthlyBudget(String(read("monthly-budget","0"))); setSavingsGoal(String(read("savings-goal","0"))); setShowMonthlyBudget(read("show-monthly-budget",true)); setShowSavingsGoal(read("show-savings-goal",true)); setHiddenTools(read("hidden-tools",[])); setSidebarOrder(read("sidebar-order",[])); setNotificationsEnabled(read("notifications-enabled",false)); setTheme(read("theme","dark")); setLanguage(read("language","fr")); setFeedbackList(read("feedback",[]));
+      setNotes(read("notes",[])); setTasks(read("tasks",starterTasks)); setEvents(read("events",[])); setMoney(read("money",[]).map((m:any)=>({...m,date:m.date||new Date().toISOString().slice(0,10),category:m.category||""}))); setMoneyCategories((read("money-categories",[]) as string[]).filter((cat:string)=>!["Logement","Alimentation","Transport","Loisirs","Santé","Études","Salaire","Achats","Abonnements","Vente","Cadeau","Noël","Autre"].includes(cat))); setMoneyCategoryColors(read("money-category-colors",{})); setMonthlyBudget(String(read("monthly-budget","0"))); setSavingsGoal(String(read("savings-goal","0"))); setShowMonthlyBudget(read("show-monthly-budget",true)); setShowSavingsGoal(read("show-savings-goal",true)); setHiddenTools(read("hidden-tools",[])); setSidebarOrder(read("sidebar-order",[])); setNotificationsEnabled(read("notifications-enabled",false)); setTextScale(read("text-scale",100)); setTheme(read("theme","dark")); setLanguage(read("language","fr")); setFeedbackList(read("feedback",[]));
       setHomeWidgets(read("home-widgets",defaultHomeWidgets)); const savedShortcuts=read("home-shortcut-tools",defaultHomeShortcuts) as string[]; setHomeShortcutTools(Array.from(new Set(savedShortcuts.filter((tool:string)=>tool!=="Paramètres"&&tool!=="Abonnements")))); setHomeTitle(read("home-title","Bienvenue dans mon espace")); setHomeSubtitle(read("home-subtitle","Mon tableau de bord personnel, organisé à ma façon.")); setHomeAccent(read("home-accent","#a99cff")); setHomeAlign(read("home-align","left")); setHomeDensity(read("home-density","comfortable")); setShowGreetingDate(read("home-show-date",true)); setCustomTitle(read("home-custom-title","Mon bloc personnel")); setCustomText(read("home-custom-text","Ajoutez ici vos objectifs, liens utiles, idées ou rappels."));
     } catch {}
   },[]);
@@ -119,6 +120,7 @@ export default function Home() {
   useEffect(()=>{localStorage.setItem("nolyra-hidden-tools",JSON.stringify(hiddenTools));},[hiddenTools]);
   useEffect(()=>{localStorage.setItem("nolyra-sidebar-order",JSON.stringify(sidebarOrder));},[sidebarOrder]);
   useEffect(()=>{localStorage.setItem("nolyra-notifications-enabled",JSON.stringify(notificationsEnabled));},[notificationsEnabled]);
+  useEffect(()=>{localStorage.setItem("nolyra-text-scale",JSON.stringify(textScale));},[textScale]);
   useEffect(()=>{if(!notificationsEnabled||typeof window==="undefined"||!("Notification" in window)||Notification.permission!=="granted")return;const check=()=>{const now=Date.now();const notified=new Set<string>(JSON.parse(localStorage.getItem("nolyra-notified-events")||"[]"));events.forEach(event=>{const time=Date.parse(event.date+"T"+(event.time||"09:00")+":00");const remaining=time-now;if(Number.isFinite(time)&&remaining>=0&&remaining<=15*60*1000&&!notified.has(String(event.id))){new Notification("Rappel Noxyra : "+event.title,{body:"Votre événement commence dans moins de 15 minutes.",tag:"noxyra-event-"+event.id});notified.add(String(event.id));}});localStorage.setItem("nolyra-notified-events",JSON.stringify([...notified]));};check();const timer=window.setInterval(check,30000);return()=>window.clearInterval(timer);},[events,notificationsEnabled]);
   useEffect(()=>{localStorage.setItem("nolyra-savings-goal",JSON.stringify(savingsGoal));},[savingsGoal]);
   useEffect(()=>{localStorage.setItem("nolyra-theme",JSON.stringify(theme));},[theme]);
@@ -173,7 +175,7 @@ export default function Home() {
 
     </aside>
     {menuOpen&&<div onClick={()=>setMenuOpen(false)} style={{position:"fixed",inset:0,background:"#0009",zIndex:15}}/>}
-    <main className="main">
+    <main className="main" style={{zoom:textScale/100}}>
       <header className="topbar"><div style={{display:"flex",alignItems:"center",gap:12}}><button className="icon-btn mobile-menu" onClick={()=>setMenuOpen(!menuOpen)}><Menu size={17}/></button><span className="crumb">Workspace <ChevronRight size={12} style={{display:"inline",verticalAlign:"middle"}}/> {active}</span></div><div className="top-actions"><button className="icon-btn" onClick={()=>navTo("Recherche")} title="Recherche"><Search size={16}/></button><button className="icon-btn" onClick={()=>setNotice("Vous êtes à jour : aucune nouvelle notification.")} title="Notifications"><Bell size={16}/></button><div className="avatar">N</div></div></header>
       {notice&&<div className="notice" style={{display:"flex",justifyContent:"space-between",gap:10}}>{notice}<button onClick={()=>setNotice("")} style={{background:"none",border:0,color:"inherit"}}><X size={14}/></button></div>}
       {active==="Accueil"&&<>
@@ -234,9 +236,9 @@ export default function Home() {
           </div>
         </section>
         <section className="card" style={{maxWidth:900,marginBottom:14}}>
-          <div className="section-head"><h2 style={{fontSize:15,margin:0}}>Personnalisation indépendante des outils</h2><SlidersHorizontal size={18}/></div>
-          <p className="muted" style={{fontSize:12,lineHeight:1.6}}>Chaque outil possède ses propres réglages d’affichage : taille du texte, couleur, densité, largeur et visibilité des blocs. Choisissez un outil pour ouvrir sa page et accéder à « Personnaliser cet outil ».</p>
-          <div className="form-row"><select className="field" value={toolToCustomize} onChange={event=>setToolToCustomize(event.target.value)}>{navigation.flatMap(group=>group.items.map(([label])=>label)).filter(label=>!["Accueil","Paramètres","Avis et suggestions","Soutenir Noxyra"].includes(label)).map(label=><option key={label}>{label}</option>)}</select><button className="primary" onClick={()=>navTo(toolToCustomize)}>Personnaliser cet outil</button></div>
+          <div className="section-head"><h2 style={{fontSize:15,margin:0}}>Taille du texte</h2><SlidersHorizontal size={18}/></div>
+          <p className="muted" style={{fontSize:12,lineHeight:1.6}}>Réglez la taille de l’ensemble de l’interface. Le réglage est enregistré automatiquement sur cet appareil.</p>
+          <div className="form-row" style={{alignItems:"center"}}><input aria-label="Taille du texte" type="range" min="65" max="120" step="5" value={textScale} onChange={event=>setTextScale(Number(event.target.value))} style={{width:"100%"}}/><span className="tag">{textScale}%</span><button className="tiny-btn" onClick={()=>setTextScale(100)}>Réinitialiser</button></div>
         </section>
         <section className="card" style={{maxWidth:900,marginBottom:14}}>
           <div className="section-head"><h2 style={{fontSize:15,margin:0}}>Accueil & affichage</h2><LayoutDashboard size={18}/></div>
