@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Download, ExternalLink, HeartPulse, Mic, Music2, Newspaper, Plus, RotateCcw, Search, Timer, Trash2, Tv } from "lucide-react";
+import { Download, ExternalLink, HeartPulse, Mic, Music2, Newspaper, Plus, RotateCcw, Search, Timer, Trash2 } from "lucide-react";
 
 type PracticalToolName = "Boussole" | "Dictaphone" | "Reconnaissance musicale" | "Mesureur de décibels" | "Compteur de points";
 
@@ -299,17 +299,6 @@ export function PriceComparisonModule() {
       <p className="muted" style={{fontSize:11,lineHeight:1.7,marginTop:12}}>Les comparateurs sont ouverts en parallèle, mais les prix ne sont pas encore récupérés ni classés dans Noxyra. Une comparaison automatique intégrée nécessite des flux marchands ou une API partenaire autorisée ; idealo demande notamment un compte professionnel pour ses interfaces d’intégration.</p>
     </div>
   </>;
-}
-
-export function TVGuideModule() {
- type Programme={id:number;channel:string;title:string;time:string;date:string;description:string};
- const [programmes,setProgrammes]=useState<Programme[]>([]);const [channel,setChannel]=useState("TF1");const [title,setTitle]=useState("");const [time,setTime]=useState("20:50");const [date,setDate]=useState(new Date().toISOString().slice(0,10));const [description,setDescription]=useState("");
- useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem("noxyra-tv-programmes")||"[]");if(Array.isArray(saved))setProgrammes(saved);}catch{}},[]);
- useEffect(()=>{localStorage.setItem("noxyra-tv-programmes",JSON.stringify(programmes));},[programmes]);
- const channels=["TF1","France 2","France 3","France 5","M6","Arte","W9","TMC","Gulli","CStar","BFMTV","LCP","Canal+"];
- const add=()=>{if(!title.trim())return;setProgrammes(old=>[...old,{id:Date.now(),channel,title:title.trim(),time,date,description:description.trim()}].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)));setTitle("");setDescription("");};
- const visible=programmes.filter(p=>p.channel===channel&&p.date===date);
- return <><h1 className="module-title">Programme TV</h1><p className="module-sub">Organisez votre grille TV directement dans Noxyra, sans ouvrir de site externe.</p><div className="card" style={{maxWidth:900}}><div className="grid dashboard-grid"><label className="editor-label">Chaîne<select className="field" value={channel} onChange={e=>setChannel(e.target.value)}>{channels.map(ch=><option key={ch}>{ch}</option>)}</select></label><label className="editor-label">Date<input className="field" type="date" value={date} onChange={e=>setDate(e.target.value)}/></label></div><div className="form-row"><input className="field" placeholder="Nom du programme" value={title} onChange={e=>setTitle(e.target.value)}/><input className="field" type="time" value={time} onChange={e=>setTime(e.target.value)}/></div><textarea className="field" rows={2} placeholder="Description (facultatif)" value={description} onChange={e=>setDescription(e.target.value)}/><button className="primary" style={{marginTop:10}} onClick={add} disabled={!title.trim()}><Plus size={14}/> Ajouter à ma grille</button><div style={{marginTop:20}}><div className="section-head"><h2 style={{fontSize:15}}>Programmes enregistrés</h2><span className="tag">{visible.length}</span></div>{visible.map(p=><div className="item-card" key={p.id}><div className="section-head"><strong>{p.time} · {p.title}</strong><button className="tiny-btn" onClick={()=>setProgrammes(old=>old.filter(x=>x.id!==p.id))}><Trash2 size={12}/> Supprimer</button></div>{p.description&&<p>{p.description}</p>}</div>)}{!visible.length&&<div className="empty">Aucun programme ajouté pour cette chaîne et cette date.</div>}</div><p className="muted" style={{fontSize:10,marginTop:14}}>Grille personnelle enregistrée sur cet appareil. Pour afficher les programmes réels automatiquement, Noxyra devra connecter un fournisseur EPG autorisé ; aucun horaire fictif n’est affiché.</p></div></>;
 }
 
 export function MiniGamesModule() {
