@@ -1,6 +1,6 @@
 "use client";
 import {useMemo,useState} from "react";
-import {MapPin,Route,Wind,ExternalLink} from "lucide-react";
+import {MapPin,Route,Wind} from "lucide-react";
 type NavigationKind="routes"|"earth"|"traffic"|"wind"|"map";
 type Place={lat:number;lon:number;label:string};
 type Overlay="wind"|"rain"|"temp";
