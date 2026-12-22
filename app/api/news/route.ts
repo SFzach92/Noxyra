@@ -50,6 +50,7 @@ export async function GET(request: Request) {
         const thumbnail =
           raw.match(/<media:content[^>]+url=["']([^"']+)/i)?.[1] ||
           raw.match(/<media:thumbnail[^>]+url=["']([^"']+)/i)?.[1] ||
+          raw.match(/<enclosure[^>]+url=["']([^"']+)/i)?.[1] ||
           raw.match(/<img[^>]+src=["']([^"']+)/i)?.[1] || "";
         return { title: get("title"), link: get("link"), pubDate: get("pubDate"), description: get("description"), thumbnail };
       })
