@@ -9,7 +9,7 @@ import NavigationTools from "./navigation-tools";
 import ToolCustomizer from "./tool-customizer";
 import AICreativeStudio from "./ai-creative-studio";
 import { PracticalTools, NewsModule,  MiniGamesModule, HealthActivityModule, WorldClockModule } from "./additional-tools";
-import { Box, Languages, Activity, AlarmClock, ArrowUpRight, BarChart3, Bell, BookOpen, BriefcaseBusiness, Calculator, CalendarDays, Check, CheckSquare, ChevronRight, CircleHelp, Clock3, Cloud, Code2, Compass, CreditCard, FileText, FolderOpen, Gamepad2, Globe2, GraduationCap, HeartPulse, Image as ImageIcon, LayoutDashboard, LifeBuoy, LockKeyhole, MapPin, Menu, MessageCircle, Mic, MoreHorizontal, Music2, Newspaper, Plus, Route, Search, Settings, ShoppingCart, SlidersHorizontal, ShieldCheck, Sparkles, StickyNote, Table2, Target, Timer, Tv, Users, Video, Volume2, Wallet, WandSparkles, Wind, X, Zap } from "lucide-react";
+import { Box, Languages, Activity, AlarmClock, ArrowUpRight, BarChart3, Bell, BookOpen, BriefcaseBusiness, Calculator, CalendarDays, Check, CheckSquare, ChevronRight, CircleHelp, Clock3, Cloud, Code2, Compass, CreditCard, FileText, FolderOpen, Gamepad2, Globe2, GraduationCap, HeartPulse, Image as ImageIcon, LayoutDashboard, LifeBuoy, LockKeyhole, MapPin, Menu, MessageCircle, Mic, MoreHorizontal, Music2, Newspaper, Plus, Route, Search, Settings, ShoppingCart, SlidersHorizontal, ShieldCheck, Sparkles, StickyNote, Table2, Target, Timer, Users, Video, Volume2, Wallet, WandSparkles, Wind, X, Zap } from "lucide-react";
 
 type Note = { id:number; title:string; body:string; date:string };
 type Task = { id:number; title:string; done:boolean; priority:string };
