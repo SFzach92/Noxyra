@@ -59,7 +59,7 @@ export async function GET(request: Request) {
     });
     if (!response.ok) throw new Error("Le flux de presse est momentanément indisponible.");
     const xml = await response.text();
-    const items = await Promise.all([...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)]
+    const items = (await Promise.all([...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)]
       .slice(0, 12)
       .map(async (match) => {
         const raw = match[1];
@@ -75,8 +75,7 @@ export async function GET(request: Request) {
         const link = get("link");
         const articleImage = await getArticleImage(link);
         return { title: get("title"), link, pubDate: get("pubDate"), description: get("description"), thumbnail: articleImage || thumbnail };
-      }))
-      .filter((item) => item.title && item.link);
+      }))).filter((item) => item.title && item.link);
 
     return Response.json({ items }, { headers: { "Cache-Control": "s-maxage=300, stale-while-revalidate=600" } });
   } catch (error) {
