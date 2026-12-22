@@ -26,11 +26,10 @@ const navigation = [
   { label:"COMMUNICATION", items:[["Communication",MessageCircle]] },
   { label:"NAVIGATION", items:[["Itinéraires",Route],["Carte",MapPin]] },
   { label:"MÉTÉO", items:[["Météo",Cloud],["Carte météo",Wind]] },
-  { label:"OUTILS PRATIQUES", items:[["Horloge mondiale",Clock3],["Calculatrice",Calculator],["Liste de courses",ShoppingCart],["Minuteur",Timer],["Chronomètre",Clock3]] },
   { label:"ACTUALITÉS", items:[["Actualités · France",Newspaper],["Actualités · Monde",Newspaper],["Actualités · Sport",Newspaper],["Actualités · Technologie",Newspaper],["Actualités · Sciences",Newspaper],["Actualités · Économie",Newspaper],["Actualités · Politique",Newspaper],["Actualités · Culture",Newspaper],["Actualités · Environnement",Newspaper],["Actualités · Santé",Newspaper],["Actualités · Éducation",Newspaper],["Actualités · Justice",Newspaper]] },
   { label:"SANTÉ & ACTIVITÉ", items:[["Santé & activité",HeartPulse]] },
   { label:"MÉDIAS & LOISIRS", items:[["Mini-jeux",Gamepad2]] },
-  { label:"OUTILS PRATIQUES", items:[["Finances",Wallet],["Calculatrice",Activity],["Boussole",Compass],["Dictaphone",Mic],["Mesureur de décibels",Volume2],["Compteur de points",Target],["Calendrier",CalendarDays],["Chronomètre",Timer],["Compteur de texte",FileText],["Convertisseur de fichiers",FileText],["Convertisseur de monnaies",CreditCard],["Convertisseur d’unités",SlidersHorizontal],["Développeur",Code2],["Générateur de mots de passe",ShieldCheck],["Horloge",Clock3],["Liste de courses",ShoppingCart],["Minuteur",AlarmClock],["Notes",StickyNote],["Rappels",Bell],["Tableau Excel",Table2],["Traduction",Languages]] },
+  { label:"OUTILS PRATIQUES", items:[["Boussole",Compass],["Calculatrice",Calculator],["Calendrier",CalendarDays],["Chronomètre",Timer],["Compteur de points",Target],["Compteur de texte",FileText],["Convertisseur de fichiers",FileText],["Convertisseur de monnaies",CreditCard],["Convertisseur d’unités",SlidersHorizontal],["Développeur",Code2],["Dictaphone",Mic],["Finances",Wallet],["Générateur de mots de passe",ShieldCheck],["Horloge",Clock3],["Horloge mondiale",Clock3],["Liste de courses",ShoppingCart],["Mesureur de décibels",Volume2],["Minuteur",AlarmClock],["Notes",StickyNote],["Rappels",Bell],["Tableau Excel",Table2],["Traduction",Languages]] },
   { label:"PARAMÈTRES", items:[["Paramètres",Settings],["Avis et suggestions",MessageCircle],["Soutenir Noxyra",Sparkles]] }
 ] as const;
 const defaultSidebarOrder = navigation.flatMap(group => group.items.map(([label]) => label));
