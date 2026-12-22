@@ -204,17 +204,33 @@ function newsImageFor(title:string,section:string,index:number){
  const t=title.toLowerCase();
  const themes:[RegExp,string[]][]=[
  [/cycl|vélo|football|tennis|rugby|course|sport|athlét/i,["photo-1461896836934-ffe607ba8211","photo-1552674605-db6ffd4facb5","photo-1517649763962-0c623066013b"]],
- [/ia|intelligence artificielle|numérique|technolog|robot|ordinateur|cyber/i,["photo-1518770660439-4636190af475","photo-1519389950473-47ba0277781c","photo-1485827404703-89b55fcc595e"]],
- [/climat|forêt|nature|écolog|environnement|incendie|pollution/i,["photo-1441974231531-c6227db76b6e","photo-1470071459604-3b5ec3a7fe05","photo-1501785888041-af3ef285b470"]],
- [/santé|médecin|hôpital|maladie|recherche médicale/i,["photo-1505751172876-fa1923c5c528","photo-1576091160399-112ba8d25d1d","photo-1559757148-5c350d0d3c56"]],
- [/école|étudiant|éducation|université|enseignement/i,["photo-1509062522246-3755977927d7","photo-1523050854058-8df90110c9f1","photo-1427504494785-3a9ca7044f45"]],
- [/économie|entreprise|bourse|marché|emploi|finance/i,["photo-1611974789855-9c2a0a7236a3","photo-1460925895917-afdab827c52f","photo-1444653614773-995cb1ef9efa"]],
- [/justice|tribunal|loi|procès|police/i,["photo-1589829545856-d10d557cf95f","photo-1505664194779-8beaceb93744","photo-1589391886645-d51941baf7fb"]],
- [/culture|cinéma|musique|art|festival|livre/i,["photo-1513364776144-60967b0f800f","photo-1503095396549-807759245b35","photo-1516280440614-37939bbacd81"]]
+ [/ia|intelligence artificielle|numérique|technolog|robot|ordinateur|cyber|logiciel|internet/i,["photo-1518770660439-4636190af475","photo-1519389950473-47ba0277781c","photo-1485827404703-89b55fcc595e"]],
+ [/climat|forêt|nature|écolog|environnement|incendie|pollution|biodiversité/i,["photo-1441974231531-c6227db76b6e","photo-1470071459604-3b5ec3a7fe05","photo-1501785888041-af3ef285b470"]],
+ [/santé|médecin|hôpital|maladie|recherche médicale|vaccin|soin/i,["photo-1505751172876-fa1923c5c528","photo-1576091160399-112ba8d25d1d","photo-1559757148-5c350d0d3c56"]],
+ [/école|étudiant|éducation|université|enseignement|élève/i,["photo-1509062522246-3755977927d7","photo-1523050854058-8df90110c9f1","photo-1427504494785-3a9ca7044f45"]],
+ [/économie|entreprise|bourse|marché|emploi|finance|industrie|commerce/i,["photo-1611974789855-9c2a0a7236a3","photo-1460925895917-afdab827c52f","photo-1444653614773-995cb1ef9efa"]],
+ [/justice|tribunal|loi|procès|police|enquête|juridique/i,["photo-1589829545856-d10d557cf95f","photo-1505664194779-8beaceb93744","photo-1589391886645-d51941baf7fb"]],
+ [/culture|cinéma|musique|art|festival|livre|exposition|spectacle/i,["photo-1513364776144-60967b0f800f","photo-1503095396549-807759245b35","photo-1516280440614-37939bbacd81"]],
+ [/politique|gouvernement|ministre|président|élection|parlement|député|assemblée/i,["photo-1529107386315-e1a2ed48a620","photo-1520869562399-e772f042f422","photo-1529107386315-e1a2ed48a620"]],
+ [/espace|astronomie|planète|nasa|esa|fusée|satellite|télescope/i,["photo-1446776811953-b23d57bd21aa","photo-1451187580459-43490279c0fa","photo-1462331940025-496dfbfc7564"]]
  ];
+ const bySection:Record<string,string[]> = {
+  France:["photo-1502602898657-3e91760cbb34","photo-1499856871958-5b9627545d1a","photo-1500530855697-b586d89ba3ee"],
+  Monde:["photo-1526778548025-fa2f459cd5c1","photo-1470770841072-f978cf4d019e","photo-1516483638261-f4dbaf036963"],
+  Sport:["photo-1461896836934-ffe607ba8211","photo-1552674605-db6ffd4facb5","photo-1517649763962-0c623066013b"],
+  Technologie:["photo-1518770660439-4636190af475","photo-1519389950473-47ba0277781c","photo-1485827404703-89b55fcc595e"],
+  Sciences:["photo-1532094349884-543bc11b234d","photo-1532187863486-abf9dbad1b69","photo-1507413245164-6160d8298b31"],
+  "Économie":["photo-1611974789855-9c2a0a7236a3","photo-1460925895917-afdab827c52f","photo-1444653614773-995cb1ef9efa"],
+  Politique:["photo-1529107386315-e1a2ed48a620","photo-1520869562399-e772f042f422","photo-1529107386315-e1a2ed48a620"],
+  Culture:["photo-1513364776144-60967b0f800f","photo-1503095396549-807759245b35","photo-1516280440614-37939bbacd81"],
+  Environnement:["photo-1441974231531-c6227db76b6e","photo-1470071459604-3b5ec3a7fe05","photo-1501785888041-af3ef285b470"],
+  Santé:["photo-1505751172876-fa1923c5c528","photo-1576091160399-112ba8d25d1d","photo-1559757148-5c350d0d3c56"],
+  Éducation:["photo-1509062522246-3755977927d7","photo-1523050854058-8df90110c9f1","photo-1427504494785-3a9ca7044f45"],
+  Justice:["photo-1589829545856-d10d557cf95f","photo-1505664194779-8beaceb93744","photo-1589391886645-d51941baf7fb"]
+ };
  const match=themes.find(([pattern])=>pattern.test(t));
- const ids=match?.[1]||({France:["photo-1502602898657-3e91760cbb34","photo-1499856871958-5b9627545d1a","photo-1500530855697-b586d89ba3ee"],Monde:["photo-1526778548025-fa2f459cd5c1","photo-1470770841072-f978cf4d019e","photo-1516483638261-f4dbaf036963"],Sciences:["photo-1532094349884-543bc11b234d","photo-1532187863486-abf9dbad1b69","photo-1507413245164-6160d8298b31"]} as Record<string,string[]>)[section]||["photo-1504711434969-e33886168f5c","photo-1500530855697-b586d89ba3ee","photo-1497366754035-f200968a6e72"];
- return "https://images.unsplash.com/"+ids[index%ids.length]+"?w=900&q=80";
+ const ids=match?.[1]||bySection[section]||bySection.Monde;
+ return "https://images.unsplash.com/"+ids[index%ids.length]+"?auto=format&fit=crop&w=1000&q=85";
 }
 export function NewsModule({section}:{section:"France"|"Monde"|"Sport"|"Technologie"|"Sciences"|"Économie"|"Politique"|"Culture"|"Environnement"|"Santé"|"Éducation"|"Justice"}) {
   const [items,setItems]=useState<NewsArticle[]>([]);
@@ -248,7 +264,7 @@ export function NewsModule({section}:{section:"France"|"Monde"|"Sport"|"Technolo
       <div style={{display:"grid",gap:10,marginTop:12}}>
         {items.map((item,index)=><article className="news-article" key={item.link||index}>
           <a className="news-image-link" href={item.link} target="_blank" rel="noopener noreferrer" aria-label={"Lire : "+item.title}>
-            <img className="news-image" src={item.thumbnail||newsImageFor(item.title,section,index)} alt="" loading="lazy" onError={event=>{event.currentTarget.style.visibility="hidden";}}/>
+            <img className="news-image" src={item.thumbnail||newsImageFor(item.title,section,index)} alt={"Illustration : "+section} loading="lazy" onError={event=>{if(item.thumbnail&&!event.currentTarget.dataset.fallbackApplied){event.currentTarget.dataset.fallbackApplied="true";event.currentTarget.src=newsImageFor(item.title,section,index);}else{event.currentTarget.style.visibility="hidden";}}}/>
           </a>
           <div className="news-article-body">
             <span className="tag">{section}</span>
