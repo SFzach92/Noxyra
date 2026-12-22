@@ -26,25 +26,6 @@ function decode(value: string) {
     .trim();
 }
 
-async function getArticleImage(link: string): Promise<string> {
-  try {
-    const url = new URL(link);
-    if (url.protocol !== "https:" && url.protocol !== "http:") return "";
-    const response = await fetch(url.toString(), { headers: { "User-Agent": "Mozilla/5.0 (compatible; NoxyraNews/1.0)" }, redirect: "follow", signal: AbortSignal.timeout(3500) });
-    if (!response.ok) return "";
-    const html = (await response.text()).slice(0, 900000);
-    const tags = html.match(/<meta\b[^>]*>/gi) || [];
-    for (const tag of tags) {
-      const key = tag.match(/(?:property|name)=[\"'](?:og:image|og:image:url|twitter:image|twitter:image:src)[\"']/i);
-      const value = tag.match(/content=[\"']([^\"']+)[\"']/i)?.[1];
-      if (key && value) {
-        const imageUrl = new URL(value.replace(/&amp;/g, "&"), response.url || url.toString());
-        if (imageUrl.protocol === "https:" || imageUrl.protocol === "http:") return imageUrl.toString();
-      }
-    }
-  } catch {}
-  return "";
-}
 
 export async function GET(request: Request) {
   const section = new URL(request.url).searchParams.get("section") || "France";
@@ -67,14 +48,8 @@ export async function GET(request: Request) {
           const value = raw.match(new RegExp("<" + tag + "[^>]*>([\\s\\S]*?)<\\/" + tag + ">", "i"))?.[1] || "";
           return decode(value);
         };
-        const thumbnail =
-          raw.match(/<media:content[^>]+url=["']([^"']+)/i)?.[1] ||
-          raw.match(/<media:thumbnail[^>]+url=["']([^"']+)/i)?.[1] ||
-          raw.match(/<enclosure[^>]+url=["']([^"']+)/i)?.[1] ||
-          raw.match(/<img[^>]+src=["']([^"']+)/i)?.[1] || "";
         const link = get("link");
-        const articleImage = await getArticleImage(link);
-        return { title: get("title"), link, pubDate: get("pubDate"), description: get("description"), thumbnail: articleImage || thumbnail };
+        return { title: get("title"), link, pubDate: get("pubDate"), description: get("description") };
       }))).filter((item) => item.title && item.link);
 
     return Response.json({ items }, { headers: { "Cache-Control": "s-maxage=300, stale-while-revalidate=600" } });
