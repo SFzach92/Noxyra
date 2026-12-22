@@ -230,7 +230,7 @@ export function NewsModule({section}:{section:"France"|"Monde"|"Sport"|"Technolo
       {loading&&<p className="muted">Chargement des articles…</p>}
       {error&&<div className="notice" role="alert">{error}<p className="muted" style={{fontSize:11}}>Réessayez plus tard ou ouvrez le site d’actualités dans votre navigateur.</p></div>}
       <div style={{display:"grid",gap:10,marginTop:12}}>
-        {items.map((item,index)=><article className="news-article" key={item.link||index}>
+        {items.map((item)=><article className="news-article" key={item.link||index}>
           {item.thumbnail?<a className="news-image-link" href={item.link} target="_blank" rel="noopener noreferrer" aria-label={"Lire : "+item.title}><img className="news-image" src={item.thumbnail} alt={"Photo de l’article : "+item.title} loading="lazy" onError={event=>{event.currentTarget.parentElement?.remove();}}/></a>:<div className="news-image-link" aria-label="Photo non fournie par le média" style={{display:"grid",placeItems:"center",background:"var(--surface-2)",color:"var(--muted)"}}><Newspaper size={28}/></div>}
           <div className="news-article-body">
             <span className="tag">{section}</span>
