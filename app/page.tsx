@@ -25,7 +25,7 @@ const navigation = [
   { label:"PHOTO & VIDÉO", items:[["Retouche photo",SlidersHorizontal],["Montage photo",ImageIcon],["Montage vidéo",Video]] },
   { label:"COMMUNICATION", items:[["Communication",MessageCircle]] },
   { label:"NAVIGATION", items:[["Itinéraires",Route],["Carte",MapPin]] },
-  { label:"MÉTÉO", items:[["Météo",Cloud],["Carte des vents",Wind]] },
+  { label:"MÉTÉO", items:[["Météo",Cloud],["Carte météo",Wind]] },
   { label:"OUTILS PRATIQUES", items:[["Horloge mondiale",Clock3],["Calculatrice",Calculator],["Liste de courses",ShoppingCart],["Minuteur",Timer],["Chronomètre",Clock3]] },
   { label:"ACTUALITÉS", items:[["Actualités · France",Newspaper],["Actualités · Monde",Newspaper],["Actualités · Sport",Newspaper],["Actualités · Technologie",Newspaper],["Actualités · Sciences",Newspaper],["Actualités · Économie",Newspaper],["Actualités · Politique",Newspaper],["Actualités · Culture",Newspaper],["Actualités · Environnement",Newspaper],["Actualités · Santé",Newspaper],["Actualités · Éducation",Newspaper],["Actualités · Justice",Newspaper]] },
   { label:"TÉLÉVISION", items:[["Programme TV",Tv]] },
@@ -295,7 +295,7 @@ export default function Home() {
       {active==="Rédaction IA"&&<AICreativeStudio mode="write"/>}
       {active==="Présentations IA"&&<AICreativeStudio mode="presentation"/>}
       {active==="Horloge mondiale"&&<WorldClockModule/>}
-            {active==="Carte des vents"&&<NavigationTools kind="wind"/>}
+            {active==="Carte météo"&&<NavigationTools kind="wind"/>}
       {active==="Boussole"&&<PracticalTools name="Boussole"/>}
       {active==="Dictaphone"&&<PracticalTools name="Dictaphone"/>}
       {active==="Mesureur de décibels"&&<PracticalTools name="Mesureur de décibels"/>}
