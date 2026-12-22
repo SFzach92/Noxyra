@@ -33,7 +33,7 @@ async function getArticleImage(link: string): Promise<string> {
     const response = await fetch(url.toString(), { headers: { "User-Agent": "Mozilla/5.0 (compatible; NoxyraNews/1.0)" }, redirect: "follow", signal: AbortSignal.timeout(3500) });
     if (!response.ok) return "";
     const html = (await response.text()).slice(0, 900000);
-    const tags = html.match(/<meta\\b[^>]*>/gi) || [];
+    const tags = html.match(/<meta\b[^>]*>/gi) || [];
     for (const tag of tags) {
       const key = tag.match(/(?:property|name)=[\"'](?:og:image|og:image:url|twitter:image|twitter:image:src)[\"']/i);
       const value = tag.match(/content=[\"']([^\"']+)[\"']/i)?.[1];
