@@ -6,7 +6,7 @@ type Place={lat:number;lon:number;label:string};
 type Overlay="wind"|"gust"|"gustAccu"|"rain"|"rainAccu"|"snowAccu"|"snowcover"|"ptype"|"temp"|"dewpoint"|"rh"|"deg0"|"clouds"|"hclouds"|"mclouds"|"lclouds"|"fog"|"cape"|"ccl"|"waves"|"swell1"|"swell2"|"swell3"|"wwaves"|"currents"|"currentsTide"|"no2"|"pm2p5"|"aod550"|"gtco3"|"tcso2"|"go3"|"cosc"|"dustsm"|"fires"|"pressure"|"satellite";
 const FRANCE={lat:46.6,lon:2.45};
 async function searchPlaces(query:string):Promise<Place[]>{
- if(query.trim().length<3)return [];
+ if(query.trim().length<2)return [];
  const response=await fetch("https://photon.komoot.io/api/?q="+encodeURIComponent(query)+"&limit=6&lang=fr");
  if(!response.ok)throw new Error("Recherche de lieu indisponible.");
  const data=await response.json();
